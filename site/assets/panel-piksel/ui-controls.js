@@ -1,4 +1,4 @@
-/* Panel & Piksel — formularze, nakładki i nawigacja mobilna v1.1 (system v1.8)
+/* Panel & Piksel — formularze, nakładki i nawigacja mobilna v1.2 (system v1.12)
  *
  * Bez zależności, działa na atrybutach. Kontrakt:
  *
@@ -29,6 +29,9 @@
  * WYBÓR WIERSZY <table id="t" data-selectable> + th: <input type="checkbox" data-select-all aria-label="Zaznacz wszystkie">
  *                 + td: <input type="checkbox" data-select-row aria-label="Zaznacz: …"> + <div class="bulk-bar" data-bulk-for="t" hidden>
  *                 <span class="bulk-count" data-forms="ofertę|oferty|ofert"></span> … <button data-bulk-clear>Odznacz</button></div>
+ * SPIS SEKCJI   <nav class="toc" aria-label="Na tej stronie" data-toc><a href="#opis">Opis</a>…</nav> — (v1.12) aria-current="true" na sekcji w widoku
+ * ŚWIĘTOWANIE   ppCelebrate(element) — (v1.12) krótki pikselowy wybuch po sukcesie; nic przy prefers-reduced-motion
+ * W FRAMEWORKU  ppUi.initAll(kontener) po wyrenderowaniu, ppUi.destroy(kontener) przed odmontowaniem (v1.12); design.md §9.5
  * POSTĘP        <div class="progress"><div class="progress-label"><span id="pl">Wysyłanie CV</span><span class="num">0%</span></div>
  *                 <div class="progress-track" role="progressbar" aria-labelledby="pl" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
  *                 <div class="progress-fill"></div></div></div>  →  ppProgress(el, 40) / ppProgress(el, null) = nieokreślony
@@ -37,6 +40,22 @@
   'use strict';
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var ICON = { info: 'i-info', success: 'i-success', warning: 'i-warning', error: 'i-error' };
+
+  // v1.12: destroy(root) — zdejmuje nasłuchy dodane przez initAll(root) i czyści znaczniki __pp*, żeby framework (React, Vue)
+  // mógł po ponownym renderze wywołać initAll(root) jeszcze raz. Zmian w DOM nie cofa — przy renderze robi to framework.
+  var SCOPES = [];
+  function track(root, fn) {
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, proto = EventTarget.prototype, orig = proto.addEventListener;
+    if (ac) proto.addEventListener = function (t, l, o) { var opt = o && typeof o === 'object' ? Object.assign({}, o) : { capture: !!o }; if (!opt.signal) opt.signal = ac.signal; return orig.call(this, t, l, opt); };
+    try { fn(); } finally { proto.addEventListener = orig; }
+    if (ac) SCOPES.push({ root: root || document, ac: ac });
+  }
+  function destroy(root) {
+    root = root || document;
+    SCOPES = SCOPES.filter(function (s) { var inside = s.root === root || (s.root !== document && root.contains && root.contains(s.root)); if (inside) s.ac.abort(); return !inside; });
+    var els = [root === document ? document.documentElement : root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+    els.forEach(function (el) { Object.keys(el).forEach(function (k) { if (k.indexOf('__pp') === 0) { if (el[k] && typeof el[k].disconnect === 'function') el[k].disconnect(); try { delete el[k]; } catch (e) { el[k] = undefined; } } }); });
+  }
 
   // ---------- przełącznik ----------
   function switches(root) {
@@ -465,8 +484,35 @@
     var num = el.querySelector('.progress-label .num'); if (num) num.textContent = Math.round(v) + '%';
   }
 
-  function initAll(root) { switches(root); steppers(root); counters(root); uploads(root); dialogs(root); menus(root); tips(root); navs(root); notices(root); forms(root); wizards(root); selectables(root); }
-  window.ppUi = { initAll: initAll, toast: toast, progress: progress };
+  // ---------- spis sekcji (v1.12) ----------
+  function tocs(root) {
+    $$('[data-toc]', root).forEach(function (nav) {
+      if (nav.__pp) return; nav.__pp = true;
+      var links = $$('a[href^="#"]', nav);
+      var secs = links.map(function (a) { return document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+      function set(i) { links.forEach(function (a, j) { if (j === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); }
+      links.forEach(function (a, i) { a.addEventListener('click', function () { set(i); }); });
+      if (!('IntersectionObserver' in window)) return;
+      nav.__ppIO = new IntersectionObserver(function () {
+        var best = -1;
+        secs.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top <= window.innerHeight * 0.35) best = i; });
+        set(best < 0 ? 0 : best);
+      }, { rootMargin: '0px 0px -55% 0px', threshold: [0, 0.25, 1] });
+      secs.forEach(function (sec) { if (sec) nav.__ppIO.observe(sec); });
+    });
+  }
+  // ---------- świętowanie po sukcesie (v1.12) ----------
+  function celebrate(el) {
+    if (!el || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    el.classList.add('celebrate');
+    var b = document.createElement('span'); b.className = 'celebrate-burst'; b.setAttribute('aria-hidden', 'true');
+    el.appendChild(b); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 900);
+  }
+
+  function initAll0(root) { switches(root); steppers(root); counters(root); uploads(root); dialogs(root); menus(root); tips(root); navs(root); notices(root); forms(root); wizards(root); selectables(root); tocs(root); }
+  function initAll(root) { track(root, function () { initAll0(root); }); }
+  window.ppUi = { initAll: initAll, destroy: destroy, toast: toast, progress: progress, celebrate: celebrate };
+  window.ppCelebrate = celebrate;
   window.ppProgress = progress;
   window.ppToast = toast;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initAll(); });

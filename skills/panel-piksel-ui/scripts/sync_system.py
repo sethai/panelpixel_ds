@@ -26,8 +26,9 @@ import sys
 
 SKILL = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 ASSETS = os.path.join(SKILL, 'assets')
-FILES = ['tokens.css', 'components.css', 'icons.css', 'list-controls.js', 'table-sort.js', 'ui-controls.js', 'charts.js']
-STYLE_IDS = {'tokens': 'tokens.css', 'components': 'components.css', 'icons': 'icons.css'}
+FILES = ['tokens.css', 'base.css', 'fonts.css', 'components.css', 'icons.css', 'tokens.tailwind-v4.css', 'list-controls.js', 'table-sort.js', 'ui-controls.js', 'charts.js']
+DIRS = ['fonts']
+STYLE_IDS = {'tokens': 'tokens.css', 'base': 'base.css', 'components': 'components.css', 'icons': 'icons.css'}
 SCRIPT_IDS = {'list-controls': 'list-controls.js', 'table-sort': 'table-sort.js', 'ui-controls': 'ui-controls.js', 'charts': 'charts.js'}
 
 
@@ -60,7 +61,7 @@ def tokens_json():
             return 'number', 'zIndex'
         if name.startswith(('motion', 'ease')):
             return ('duration' if v.endswith('ms') else None), 'motion'
-        if name.startswith('shadow') or name in ('border', 'notch'):
+        if name.startswith(('shadow', 'depth')) or name in ('border', 'frame', 'notch'):
             return None, 'shape'
         if name.startswith(('space-', 'btn-h', 'row-h', 'bp-')):
             return 'dimension', 'size'
@@ -119,6 +120,9 @@ def design_md(path):
 
 # ---------- wklejone bloki ----------
 def inline_refresh(html):
+    # v1.12: base.css wydzielone z components.css — dawne wklejone ekrany dostają blok pp-base przed pp-components
+    if '<style id="pp-components">' in html and '<style id="pp-base">' not in html:
+        html = html.replace('<style id="pp-components">', '<style id="pp-base">\n</style>\n<style id="pp-components">', 1)
     for sid, f in STYLE_IDS.items():
         body = read(os.path.join(ASSETS, f))
         html = re.sub(r'<style id="(?:pp|panel-piksel)-%s">.*?</style>' % sid, lambda m: '<style id="pp-%s">\n%s\n</style>' % (sid, body), html, count=1, flags=re.S)
@@ -154,6 +158,13 @@ def main():
                 drift.append(dst)
                 if not check:
                     shutil.copyfile(src, dst); wrote.append(dst)
+        for sub in DIRS:
+            src_dir, dst_dir = os.path.join(ASSETS, sub), os.path.join(d, sub)
+            cmp_d = os.path.isdir(dst_dir) and filecmp.dircmp(src_dir, dst_dir)
+            if not cmp_d or cmp_d.left_only or cmp_d.right_only or cmp_d.diff_files:
+                drift.append(dst_dir)
+                if not check:
+                    shutil.copytree(src_dir, dst_dir, dirs_exist_ok=True); wrote.append(dst_dir)
     for b in cfg.get('builds', []):
         if not check:
             subprocess.run([sys.executable, os.path.join(SKILL, 'scripts', 'inline_css.py'), b['from'], b['to']], capture_output=True)

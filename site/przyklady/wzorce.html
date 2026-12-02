@@ -4,15 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Wzorce · Panel i Piksel v1.8</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/panel-piksel/fonts.css">
   <link rel="stylesheet" href="../assets/panel-piksel/tokens.css">
+  <link rel="stylesheet" href="../assets/panel-piksel/base.css">
   <link rel="stylesheet" href="../assets/panel-piksel/components.css">
   <link rel="stylesheet" href="../assets/panel-piksel/icons.css">
   <style id="screen">
-    .ex { margin: 40px 0 0; padding-top: 24px; border-top: var(--border); }
-    .ex > h2 { margin: 0 0 4px; font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; }
+    .ex { margin: 40px 0 0; padding-top: 24px; border-top: var(--frame); }
+    .ex > h2 { margin: 0 0 4px; font: 900 18px/28px var(--font-text); letter-spacing: -.45px; }
     .ex > p { margin: 0 0 16px; max-width: 76ch; color: var(--ink-2); font-size: 14px; }
     .theme-switch { margin-left: auto; }
     .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px; align-items: start; }
@@ -20,13 +19,13 @@
     .wizard .field + .field, .wizard fieldset + .field, .wizard .field + fieldset { margin-top: 16px; }
     .mini-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; }
     .mini-cards .card { padding: 12px; }
-    .mini-cards .card h3 { margin: 0; font: 800 15px/20px var(--font-sans); }
+    .mini-cards .card h3 { margin: 0; font: 800 15px/20px var(--font-text); }
     .mini-cards .card p { margin: 2px 0 0; font-size: 13px; color: var(--ink-3); }
     .demo-stack { display: grid; gap: 16px; }
   </style>
 </head>
 <body class="bg-dots">
-<a class="sr-only" href="#tresc">Przejdź do treści</a>
+<a class="skip-link" href="#tresc">Przejdź do treści</a>
 <header class="site-header">
   <div class="container">
     <a class="logo" href="komponenty.html">PANEL<span>&amp;PIKSEL</span></a>
@@ -59,7 +58,7 @@
       </ol>
       <div data-error-summary></div>
       <section class="wizard-step" aria-labelledby="s1">
-        <h2 id="s1" style="font:900 18px/28px var(--font-sans);margin:0 0 12px">Stanowisko</h2>
+        <h2 id="s1" style="font:900 18px/28px var(--font-text);margin:0 0 12px">Stanowisko</h2>
         <div class="field"><label for="w-title">Nazwa stanowiska <span class="req" aria-hidden="true">*</span></label><input id="w-title" name="title" required minlength="5" data-msg-required="Wpisz nazwę stanowiska, np. Senior Unity Developer." autocomplete="off"></div>
         <div class="field"><label for="w-lvl">Poziom <span class="req" aria-hidden="true">*</span></label><div class="select"><select id="w-lvl" required data-msg-required="Wybierz poziom stanowiska."><option value="">— wybierz —</option><option>Junior</option><option>Mid</option><option>Senior</option><option>Lead</option></select></div></div>
         <fieldset><legend>Tryb pracy <span class="req" aria-hidden="true">*</span></legend>
@@ -68,12 +67,12 @@
           <label class="radio"><input type="radio" name="mode" value="biuro">Stacjonarnie</label></fieldset>
       </section>
       <section class="wizard-step" aria-labelledby="s2" hidden>
-        <h2 id="s2" style="font:900 18px/28px var(--font-sans);margin:0 0 12px">Wymagania i widełki</h2>
+        <h2 id="s2" style="font:900 18px/28px var(--font-text);margin:0 0 12px">Wymagania i widełki</h2>
         <div class="field"><label for="w-sal">Widełki od (zł brutto / mies.)</label><input id="w-sal" name="salary" type="number" inputmode="numeric" min="3000" max="80000" data-msg-min="Najniższa kwota to 3 000 zł." data-warn-empty="Oferty bez widełek dostają ok. 2× mniej odpowiedzi — warto je podać."></div>
         <div class="field"><label for="w-desc">Opis obowiązków <span class="req" aria-hidden="true">*</span></label><textarea id="w-desc" name="desc" required minlength="40" maxlength="800" data-count="w-desc-n"></textarea><p class="field-count" id="w-desc-n"></p></div>
       </section>
       <section class="wizard-step" aria-labelledby="s3" hidden>
-        <h2 id="s3" style="font:900 18px/28px var(--font-sans);margin:0 0 12px">Kontakt</h2>
+        <h2 id="s3" style="font:900 18px/28px var(--font-text);margin:0 0 12px">Kontakt</h2>
         <div class="field"><label for="w-mail">E-mail do zgłoszeń <span class="req" aria-hidden="true">*</span></label><input id="w-mail" name="mail" type="email" required autocomplete="email"></div>
         <div class="field"><label for="w-www">Strona firmy</label><input id="w-www" name="www" type="url" placeholder="https://"></div>
         <fieldset><legend class="sr-only">Zgody</legend>
@@ -129,7 +128,7 @@
         </div>
       </div>
       <div>
-        <div class="section-title" style="margin-bottom:12px"><h3 style="margin:0;font:800 15px var(--font-sans)"><span data-count-for="nowe" data-count-forms="oferta|oferty|ofert">12 ofert</span></h3>
+        <div class="section-title" style="margin-bottom:12px"><h3 style="margin:0;font:800 15px var(--font-text)"><span data-count-for="nowe" data-count-forms="oferta|oferty|ofert">12 ofert</span></h3>
           <div class="tabs" role="group" aria-label="Sortuj oferty" data-sort-for="nowe"><button type="button" aria-pressed="true" data-sort-key="order">Najnowsze</button><button type="button" aria-pressed="false" data-sort-key="name" data-sort-dir="asc">A–Z</button></div></div>
         <div class="mini-cards" data-list="nowe" data-page-size="4"></div>
         <div class="load-more" data-more-for="nowe"><p class="load-more-info"></p><button class="btn btn-secondary" type="button">Pokaż więcej</button></div>
@@ -140,7 +139,7 @@
   <!-- ================= WYKRESY ================= -->
   <section class="ex" id="wykresy" aria-labelledby="h-ch">
     <h2 id="h-ch">Wykresy w panelu pracodawcy</h2>
-    <p>Najpierw liczba (kafelek), potem wykres tylko wtedy, gdy kształt danych coś mówi. Jedna seria = łupkowy (<code>--chart-single</code>); części całości do 4 kolorów w stałej kolejności (<code>--chart-1…4</code>, bez kolorów pakietów i statusów). Podpisy tylko przy maksimum i ostatniej wartości, reszta w dymku i w tabeli pod wykresem.</p>
+    <p>Najpierw liczba (kafelek), potem wykres tylko wtedy, gdy kształt danych coś mówi. Jedna seria = łupkowy (<code>--chart-single</code>); części całości do 4 kolorów w stałej kolejności (<code>--chart-cat-1…4</code>, bez kolorów pakietów i statusów). Podpisy tylko przy maksimum i ostatniej wartości, reszta w dymku i w tabeli pod wykresem.</p>
     <div class="stats">
       <div class="stat"><span class="stat-label">Wyświetlenia w tym tygodniu</span><span class="stat-value">2 184</span><span class="stat-delta"><span class="up">18%</span> vs poprzedni tydzień</span>
         <div class="chart-spark" data-chart="spark"><script type="application/json">{"labels":["1","2","3","4","5","6","7","8","9","10","11","12"],"values":[120,180,150,210,190,260,240,230,300,280,340,412]}</script></div></div>

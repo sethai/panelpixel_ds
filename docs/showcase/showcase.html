@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Panel i Piksel — showcase</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../skills/panel-piksel-ui/assets/fonts.css">
 <link rel="stylesheet" href="../../skills/panel-piksel-ui/assets/tokens.css">
+<link rel="stylesheet" href="../../skills/panel-piksel-ui/assets/base.css">
 <link rel="stylesheet" href="../../skills/panel-piksel-ui/assets/components.css">
 <link rel="stylesheet" href="../../skills/panel-piksel-ui/assets/icons.css">
 <style>
@@ -14,23 +15,23 @@
   /* tytuł */
   .title { grid-column: 1 / 2; grid-row: 1 / 3; display: flex; flex-direction: column; gap: 18px; }
   .title .logo { font-size: 15px; }
-  .title h1 { margin: 6px 0 0; font: 900 76px/0.95 var(--font-sans); letter-spacing: -3px; }
+  .title h1 { margin: 6px 0 0; font: 900 76px/0.95 var(--font-text); letter-spacing: -3px; }
   .title p { margin: 0; font-size: 19px; line-height: 28px; color: var(--ink-2); }
   .ver { align-self: flex-start; padding: 7px 8px; font: 11px/1 var(--font-pixel); background: var(--ink); color: var(--on-ink); }
   .facts-mini { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
-  .facts-mini div { padding: 10px 12px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-sm); }
+  .facts-mini div { padding: 10px 12px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); }
   .facts-mini b { display: block; font: 18px/1.4 var(--font-pixel); }
   .facts-mini span { font-size: 13px; color: var(--ink-2); }
-  .sprites { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-md); }
+  .sprites { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); }
   .btns { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
-  .card h3 { margin: 0; font: 800 17px/22px var(--font-sans); }
+  .card h3 { margin: 0; font: 800 17px/22px var(--font-text); }
   .dark-tile { padding: 16px; display: grid; gap: 14px; background: var(--paper); color: var(--ink); border: 2px solid #00021C; }
   .lbl { margin: 0; font: 9px/1 var(--font-pixel); color: var(--ink-3); }
   .podium { padding-top: 14px; }
   .podium .avatar-xl { width: 48px; height: 48px; font-size: 12px; }
   .podium-1 .podium-step { height: 78px; } .podium-2 .podium-step { height: 52px; } .podium-3 .podium-step { height: 36px; }
-  .chart { box-shadow: var(--shadow-md); }
+  .chart { box-shadow: var(--depth-md); }
   .chart-data { display: none; }
   .card-meta { gap: 6px 12px; }
   .made { position: absolute; right: 44px; bottom: 18px; font: 9px/1 var(--font-pixel); color: var(--ink-3); }

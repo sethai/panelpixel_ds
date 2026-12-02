@@ -7,7 +7,7 @@ Repozytorium zawiera design system **Panel & Piksel** (specyfikacja, kod CSS/JS,
 | Co zmieniasz | Gdzie |
 |---|---|
 | zasady, specyfikacje, decyzje, historia zmian | `design.md` (poza sekcjami generowanymi — niżej) |
-| kod systemu: tokeny, komponenty, ikony, skrypty, szablon | `skills/panel-piksel-ui/assets/` (`tokens.css`, `components.css`, `icons.css`, `*.js`, `starter.html`) |
+| kod systemu: tokeny, komponenty, ikony, skrypty, szablon | `skills/panel-piksel-ui/assets/` (`tokens.css`, `base.css`, `components.css`, `tokens.tailwind-v4.css`, `fonts.css` + `fonts/`, `*.js`, `starter.html`) — `icons.css` generuje `build_icons.py` |
 | ikony | `skills/panel-piksel-ui/scripts/build_icons.py` (generuje `icons.css`, `assets/icons/*.svg`, `examples/ikony.html`) |
 | rejestr komponentów (status, wersja „od”, brakujące testy, wycofania) | `skills/panel-piksel-ui/assets/components.json` |
 | wersja | `skills/panel-piksel-ui/VERSION` + pole `version` w `components.json` |
@@ -62,6 +62,13 @@ python3 skills/panel-piksel-ui/scripts/visual_regression.py tests/visual skills/
 3. **Wersja (semver):** poprawka → `1.x.Y`; nowy element lub wycofanie → `1.X.0`; usunięcie wycofanego → `X.0.0`. Zmień `VERSION` i `components.json` → `version`, dopisz wiersz w `design.md` §12 (Historia zmian), zaktualizuj odwołania „v1.x” w nagłówku `components.css` i w `SKILL.md`.
 4. **Wycofanie:** status `deprecated` + `deprecatedIn`, `removeIn`, `replacedBy`, `detect` (regex) — `check_screen.py` zacznie ostrzegać automatycznie.
 5. `python3 tools/build_all.py`, testy, obejrzane zrzuty, commit źródeł + `site/` + wzorców testu.
+
+## Warstwy i nazwy (od 1.12)
+
+- `components.css` i `icons.css` są w `@layer panel-piksel`, `base.css` w `@layer panel-piksel-base`, aliasy starych nazw tokenów w `@layer panel-piksel-legacy` (koniec `tokens.css`). Nowe style komponentów dopisuj **wewnątrz** bloku `@layer panel-piksel { … }` w `components.css`.
+- W kodzie systemu używaj `--frame`, `--depth-sm/md/lg`, `--font-text`, `--chart-cat-1…4`. Stare nazwy (`--border`, `--shadow-*`, `--font-sans`, `--chart-1…4`) zostają tylko jako aliasy do 2.0 — kolidują z Tailwind v4 i shadcn.
+- Każdy skrypt w `assets/` ma `initAll(root)` i `destroy(root)` (pomocnik `track`/`destroy` na początku pliku) — nowe funkcje inicjalizujące wywołuj z `initAll0`, żeby `destroy` je obejmował.
+- Fonty są lokalne (`assets/fonts/`, `fonts.css`); strony systemu nie ładują Google Fonts.
 
 ## Zasady systemu, których pilnujesz w każdej zmianie
 

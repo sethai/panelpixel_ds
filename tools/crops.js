@@ -84,6 +84,8 @@ const C0 = [
   ['charts', 'S21', '#wykresy', { pad: 8 }],
   ['charts-dark', 'S21', '#wykresy', { pad: 8, pre: "document.documentElement.setAttribute('data-theme','dark')" }],
   ['dark-list', 'S20', '#listy .grid2', { pad: 10, pre: "document.documentElement.setAttribute('data-theme','dark')" }],
+  ['app-panels', 'S20', '#aplikacja', { pad: 8 }],
+  ['app-panels-dark', 'S20', '#aplikacja', { pad: 8, pre: "document.documentElement.setAttribute('data-theme','dark')" }],
 ];
 const C = ONLY ? C0.filter(c => ONLY.includes(c[0])) : C0;
 (async () => {

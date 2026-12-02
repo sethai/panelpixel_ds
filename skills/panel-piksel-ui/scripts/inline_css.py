@@ -5,6 +5,7 @@ Użycie:  python3 inline_css.py ekran.html [wynik.html]
 Bez drugiego argumentu nadpisuje plik wejściowy. Plik z już wklejonymi blokami (id="pp-…") jest odświeżany do bieżącej wersji. CSS bierze z assets/ skillu (zawsze aktualna wersja systemu),
 więc nie trzeba kopiować plików obok ekranu.
 """
+import base64
 import os
 import re
 import sys
@@ -20,7 +21,17 @@ def main():
     dst_path = sys.argv[2] if len(sys.argv) > 2 else src_path
     html = open(src_path, encoding='utf-8').read()
     done = []
-    for name in ('tokens.css', 'components.css', 'icons.css'):
+    # v1.12: fonts.css — pliki fontów wklejone jako data: URI (plik działa offline i bez zapytań do Google)
+    fpat = re.compile(r'<link[^>]+href=["\'][^"\']*fonts\.css["\'][^>]*>', re.I)
+    if fpat.search(html) or re.search(r'<style id="pp-fonts">', html):
+        fcss = open(os.path.join(ASSETS, 'fonts.css'), encoding='utf-8').read()
+        fcss = re.sub(r'url\(\./fonts/([^)]+)\)', lambda m: 'url(data:font/woff2;base64,' + base64.b64encode(open(os.path.join(ASSETS, 'fonts', m.group(1)), 'rb').read()).decode() + ')', fcss)
+        fblock = '<style id="pp-fonts">\n' + fcss + '\n</style>'
+        html, n = fpat.subn(lambda m: fblock, html, count=1)
+        if not n:
+            html = re.sub(r'<style id="pp-fonts">.*?</style>', lambda m: fblock, html, count=1, flags=re.S)
+        done.append('fonts.css')
+    for name in ('tokens.css', 'base.css', 'components.css', 'icons.css'):
         pat = re.compile(r'<link[^>]+href=["\'][^"\']*' + re.escape(name) + r'["\'][^>]*>', re.I)
         css = open(os.path.join(ASSETS, name), encoding='utf-8').read()
         block = f'<style id="pp-{name.split(".")[0]}">\n{css}\n</style>'
@@ -33,8 +44,8 @@ def main():
         html, n = old.subn(lambda m: block, html, count=1)
         if n:
             done.append(name + ' (odświeżony)')
-        elif name == 'icons.css':
-            pass  # ikony tylko gdy ekran je podlinkował
+        elif name in ('icons.css', 'base.css'):
+            pass  # ikony i base tylko gdy ekran je podlinkował
         else:
             # brak linku i brak wklejonego bloku — dodaj przed </head>
             html = html.replace('</head>', block + '\n</head>', 1)

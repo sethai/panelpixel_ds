@@ -202,16 +202,17 @@ LIVE = {
     'K27': ('wzorce', r'<section class="ex" id="zaznaczanie"'),
     'K28': ('wzorce', r'<section class="ex" id="ladowanie"'),
     'K29': ('wzorce', r'<section class="ex" id="wykresy"'),
+    'K30': ('komponenty', r'<section class="ex" id="aplikacja"'),
 }
 LIVE_ALIAS = {'K03': 'K02', 'K04': 'K02', 'K05': 'K02', 'K07': 'K06', 'K20': 'K06', 'K11': 'K10', 'K12': 'K10', 'K14': 'K13', 'K18': 'K13', 'K16': 'K08', 'K17': 'K10', 'K26': 'K06'}
 
 # ---------- mapa stron ----------
-COMPONENTS = ['K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K23', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K21', 'K22', 'K25', 'K29']
-PATTERNS = ['K20', 'K24', 'K26', 'K27', 'K28']
+COMPONENTS = ['K01', 'K02', 'K03', 'K04', 'K05', 'K06', 'K07', 'K08', 'K23', 'K09', 'K10', 'K11', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K18', 'K19', 'K21', 'K22', 'K25', 'K29', 'K30']
+PATTERNS = ['K20', 'K24', 'K26', 'K27', 'K28', 'K31']
 SPEC = {'K01': '6.1', 'K02': '6.2', 'K03': '6.3', 'K04': '6.4', 'K06': '6.5', 'K07': '6.6', 'K08': '6.7', 'K13': '6.8', 'K14': '6.9', 'K16': '6.10', 'K17': '6.10', 'K15': '6.11',
-        'K09': '6.11', 'K10': '6.11', 'K11': '6.11', 'K12': '6.11', 'K18': '6.11', 'K20': '6.12', 'K22': '6.15', 'K23': '6.14', 'K24': '6.18', 'K25': '6.16', 'K26': '6.17', 'K27': '6.19', 'K28': '6.20', 'K29': '6.21'}
+        'K09': '6.11', 'K10': '6.11', 'K11': '6.11', 'K12': '6.11', 'K18': '6.11', 'K20': '6.12', 'K22': '6.15', 'K23': '6.14', 'K24': '6.18', 'K25': '6.16', 'K26': '6.17', 'K27': '6.19', 'K28': '6.20', 'K29': '6.21', 'K30': '6.25', 'K31': '9.4'}
 SLUG = {cid: slug(CARDS[cid]['name'].split(' — ')[0].split(':')[0]) for cid in CARDS}
-SLUG.update({'K24': 'formularz', 'K25': 'nakladki', 'K26': 'nawigacja-mobilna', 'K27': 'zaznaczanie-wierszy', 'K28': 'ladowanie-i-postep', 'K20': 'sterowanie-lista', 'K15': 'struktura-strony', 'K29': 'wykresy', 'K23': 'pola-formularza', 'K22': 'powiadomienia', 'K21': 'ikony'})
+SLUG.update({'K24': 'formularz', 'K25': 'nakladki', 'K26': 'nawigacja-mobilna', 'K27': 'zaznaczanie-wierszy', 'K28': 'ladowanie-i-postep', 'K20': 'sterowanie-lista', 'K15': 'struktura-strony', 'K29': 'wykresy', 'K23': 'pola-formularza', 'K22': 'powiadomienia', 'K21': 'ikony', 'K30': 'panele-aplikacji', 'K31': 'framework'})
 
 FOUNDATIONS = [
     ('esencja', 'Esencja i zasady', [('## 1. Esencja', '##')]),
@@ -234,7 +235,7 @@ RESOURCES = [
 SITE_CSS = '''
 :root { --side: 264px; --top: 56px; }
 body { min-height: 100vh; }
-.skip { position: absolute; left: 8px; top: -60px; z-index: 1000; padding: 8px 12px; background: var(--surface); border: var(--border); }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 1000; padding: 8px 12px; background: var(--surface); border: var(--frame); }
 .skip:focus { top: 8px; }
 .topbar { position: sticky; top: 0; z-index: var(--z-drawer); display: flex; align-items: center; gap: 16px; height: var(--top); padding: 0 16px; color: var(--on-ink); background: var(--ink); border-bottom: 2px solid var(--ink); }
 .topbar .logo { color: var(--on-ink); font-size: 13px; }
@@ -243,15 +244,15 @@ body { min-height: 100vh; }
 .side-theme { display: none !important; margin: 20px 16px 0; }
 .topbar .ver { font: 9px/1 var(--font-pixel); padding: 5px 6px; color: var(--ink); background: var(--highlight); }
 .topbar nav { display: flex; gap: 4px; margin-left: auto; }
-.topbar nav a, .topbar .tb-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; color: var(--on-ink); font: 700 14px var(--font-sans); text-decoration: none; background: none; border: 2px solid transparent; cursor: pointer; }
+.topbar nav a, .topbar .tb-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; color: var(--on-ink); font: 700 14px var(--font-text); text-decoration: none; background: none; border: 2px solid transparent; cursor: pointer; }
 .topbar nav a:hover, .topbar .tb-btn:hover, .topbar nav a[aria-current="page"] { border-color: var(--on-ink); }
 .topbar a:focus-visible, .topbar button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .topbar .side-toggle { display: none; }
 .shell { display: grid; grid-template-columns: var(--side) minmax(0, 1fr); }
-.sidenav { position: sticky; top: var(--top); height: calc(100vh - var(--top)); overflow-y: auto; padding: 16px 0 40px; background: var(--surface); border-right: var(--border); box-sizing: border-box; }
+.sidenav { position: sticky; top: var(--top); height: calc(100vh - var(--top)); overflow-y: auto; padding: 16px 0 40px; background: var(--surface); border-right: var(--frame); box-sizing: border-box; }
 .sidenav h2 { margin: 18px 16px 6px; font: 9px/1.4 var(--font-pixel); letter-spacing: .5px; color: var(--ink-3); text-transform: uppercase; }
 .sidenav ul { margin: 0; padding: 0; list-style: none; }
-.sidenav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 4px 16px; font: 600 14px/20px var(--font-sans); color: var(--ink); text-decoration: none; border-left: 4px solid transparent; }
+.sidenav a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 4px 16px; font: 600 14px/20px var(--font-text); color: var(--ink); text-decoration: none; border-left: 4px solid transparent; }
 .sidenav a:hover { background: var(--paper); }
 .sidenav a[aria-current="page"] { background: var(--paper); border-left-color: var(--action); font-weight: 800; }
 .sidenav a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
@@ -261,25 +262,25 @@ body { min-height: 100vh; }
 .content > .inner { max-width: 1040px; }
 .crumbs { margin: 0 0 8px; font-size: 13px; color: var(--ink-3); }
 .crumbs a { color: var(--link); }
-.page-title { margin: 0 0 8px; font: 900 clamp(28px, 4vw, 40px)/1.1 var(--font-sans); letter-spacing: -1px; }
+.page-title { margin: 0 0 8px; font: 900 clamp(28px, 4vw, 40px)/1.1 var(--font-text); letter-spacing: -1px; }
 .page-lead { max-width: 72ch; margin: 0 0 20px; font-size: 17px; line-height: 26px; color: var(--ink-2); }
 .statusline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 24px; font-size: 13px; color: var(--ink-3); }
-.sbadge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font: 700 11px/1 var(--font-sans); letter-spacing: .3px; text-transform: uppercase; border: var(--border); background: var(--surface); color: var(--ink); }
+.sbadge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font: 700 11px/1 var(--font-text); letter-spacing: .3px; text-transform: uppercase; border: var(--frame); background: var(--surface); color: var(--ink); }
 .sbadge::before { content: ""; width: 8px; height: 8px; background: var(--c); }
 .prose-doc { max-width: 80ch; }
-.prose-doc h2, .doc h2 { margin: 40px 0 12px; font: 900 24px/32px var(--font-sans); letter-spacing: -.6px; }
-.prose-doc h3, .doc h3 { margin: 28px 0 8px; font: 900 18px/26px var(--font-sans); }
-.prose-doc h4, .doc h4 { margin: 20px 0 6px; font: 800 15px var(--font-sans); }
+.prose-doc h2, .doc h2 { margin: 40px 0 12px; font: 900 24px/32px var(--font-text); letter-spacing: -.6px; }
+.prose-doc h3, .doc h3 { margin: 28px 0 8px; font: 900 18px/26px var(--font-text); }
+.prose-doc h4, .doc h4 { margin: 20px 0 6px; font: 800 15px var(--font-text); }
 .prose-doc p, .prose-doc li, .doc p, .doc li { color: var(--ink-2); line-height: 26px; }
 .prose-doc code, .doc code { font: 13px/1.5 ui-monospace, Menlo, monospace; padding: 1px 4px; background: var(--paper); border: 1px solid var(--line-soft); word-break: break-word; }
 .doc-wide { max-width: none; }
-.tw { overflow-x: auto; margin: 12px 0 20px; border: var(--border); background: var(--surface); box-shadow: var(--shadow-sm); }
+.tw { overflow-x: auto; margin: 12px 0 20px; border: var(--frame); background: var(--surface); box-shadow: var(--depth-sm); }
 .tw .table th { position: static; }
 .doc-table td, .doc-table th { height: auto; padding: 8px 12px; vertical-align: top; font-size: 14px; line-height: 20px; }
-.doc-table .num { font-family: var(--font-sans); }
-pre.code { position: relative; margin: 12px 0 20px; padding: 16px; overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, monospace; color: var(--on-ink); background: var(--ink); border: var(--border); box-shadow: var(--shadow-sm); }
+.doc-table .num { font-family: var(--font-text); }
+pre.code { position: relative; margin: 12px 0 20px; padding: 16px; overflow-x: auto; font: 13px/1.6 ui-monospace, Menlo, monospace; color: var(--on-ink); background: var(--ink); border: var(--frame); box-shadow: var(--depth-sm); }
 pre.code code { background: none; border: 0; padding: 0; color: inherit; word-break: normal; white-space: pre; }
-.copy { position: absolute; right: 8px; top: 8px; height: 28px; padding: 0 8px; font: 700 12px var(--font-sans); color: var(--ink); background: var(--surface); border: 2px solid var(--surface); cursor: pointer; }
+.copy { position: absolute; right: 8px; top: 8px; height: 28px; padding: 0 8px; font: 700 12px var(--font-text); color: var(--ink); background: var(--surface); border: 2px solid var(--surface); cursor: pointer; }
 .copy:focus-visible { outline: 3px solid var(--focus); }
 .sw { display: inline-block; width: 12px; height: 12px; margin-right: 4px; vertical-align: -1px; background: var(--c); border: 1px solid rgba(0, 2, 28, .35); }
 .todo { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--ink-3); }
@@ -289,29 +290,29 @@ pre.code code { background: none; border: 0; padding: 0; color: inherit; word-br
 .live > .ex { margin: 0; padding: 0; border: 0; }
 .live > .ex > h2 { margin-top: 0; }
 .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; margin: 16px 0; }
-.figs .ev { margin: 0; background: var(--surface); border: var(--border); }
+.figs .ev { margin: 0; background: var(--surface); border: var(--frame); }
 .figs .ev img { display: block; width: 100%; height: auto; }
 .figs .ev figcaption { padding: 8px 10px; font-size: 13px; color: var(--ink-2); border-top: 2px solid var(--paper); }
 .figs .ev .meta { display: block; font-size: 11.5px; color: var(--ink-3); word-break: break-word; }
 .st { display: inline-block; padding: 1px 5px; font: 700 10px/1.4 ui-monospace, Menlo, monospace; color: #fff; white-space: nowrap; vertical-align: 1px; }
 .st-d { background: #166534; } .st-s { background: #a16207; } .st-r { background: #7e22ce; } .st-p { background: #b91c1c; } .st-t { background: #1e40af; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 16px; margin: 16px 0 32px; padding: 0; list-style: none; }
-.tile { display: grid; align-content: start; gap: 8px; height: 100%; padding: 16px; box-sizing: border-box; color: var(--ink); text-decoration: none; background: var(--surface); border: var(--border); box-shadow: var(--shadow-md); transition: transform var(--motion-fast), box-shadow var(--motion-fast); }
+.tile { display: grid; align-content: start; gap: 8px; height: 100%; padding: 16px; box-sizing: border-box; color: var(--ink); text-decoration: none; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); transition: transform var(--motion-fast), box-shadow var(--motion-fast); }
 .tile:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow-color); }
 .tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.tile b { font: 900 17px/22px var(--font-sans); }
+.tile b { font: 900 17px/22px var(--font-text); }
 .tile span.desc { font-size: 14px; line-height: 20px; color: var(--ink-2); }
-.hero { position: relative; margin: -32px calc(-1 * clamp(16px, 4vw, 56px)) 32px; padding: 56px clamp(16px, 4vw, 56px) 48px; background: var(--paper); border-bottom: var(--border); }
-.hero h1 { margin: 0 0 12px; font: 900 clamp(32px, 6vw, 64px)/1.02 var(--font-sans); letter-spacing: -2px; }
+.hero { position: relative; margin: -32px calc(-1 * clamp(16px, 4vw, 56px)) 32px; padding: 56px clamp(16px, 4vw, 56px) 48px; background: var(--paper); border-bottom: var(--frame); }
+.hero h1 { margin: 0 0 12px; font: 900 clamp(32px, 6vw, 64px)/1.02 var(--font-text); letter-spacing: -2px; }
 .hero p { max-width: 64ch; font-size: 18px; line-height: 28px; color: var(--ink-2); }
 .hero .row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 16px; margin: 0 0 32px; }
-.kpi { padding: 14px 16px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-sm); }
+.kpi { padding: 14px 16px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); }
 .kpi b { display: block; font: 20px/1.4 var(--font-pixel); }
 .kpi span { font-size: 13px; color: var(--ink-2); }
 .filter-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 0 0 16px; }
 .filter-row .field { flex: 1 1 260px; max-width: 420px; }
-.foot { margin-top: 64px; padding-top: 16px; border-top: var(--border); font-size: 13px; color: var(--ink-3); }
+.foot { margin-top: 64px; padding-top: 16px; border-top: var(--frame); font-size: 13px; color: var(--ink-3); }
 .foot a { color: var(--link); }
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }
@@ -423,7 +424,7 @@ def nav_html(cur, depth):
 def short(cid):
     n = CARDS[cid]['name']
     return {'K23': 'Pola formularza', 'K24': 'Formularz', 'K25': 'Nakładki', 'K26': 'Nawigacja mobilna', 'K27': 'Zaznaczanie wierszy', 'K28': 'Ładowanie i postęp', 'K29': 'Wykresy',
-            'K20': 'Sterowanie listą', 'K15': 'Struktura strony', 'K14': 'Pakiet i znacznik', 'K08': 'Panel filtrów', 'K22': 'Powiadomienia', 'K21': 'Ikony', 'K05': 'Awatar'}.get(cid, n)
+            'K20': 'Sterowanie listą', 'K15': 'Struktura strony', 'K30': 'Panele aplikacji', 'K31': 'Framework i Tailwind', 'K14': 'Pakiet i znacznik', 'K08': 'Panel filtrów', 'K22': 'Powiadomienia', 'K21': 'Ikony', 'K05': 'Awatar'}.get(cid, n)
 
 
 def page(path, title, body, cur, desc='', wide=False):
@@ -438,10 +439,9 @@ def page(path, title, body, cur, desc='', wide=False):
 <title>{html.escape(title)} · Panel &amp; Piksel</title>
 <meta name="description" content="{html.escape(desc or 'Panel & Piksel — retro-pikselowy design system dla katalogów, list, tabel, rankingów i sklepów.')}">
 <link rel="icon" href="{pre}favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{a}fonts.css">
 <link rel="stylesheet" href="{a}tokens.css">
+<link rel="stylesheet" href="{a}base.css">
 <link rel="stylesheet" href="{a}components.css">
 <link rel="stylesheet" href="{a}icons.css">
 <link rel="stylesheet" href="{pre}site.css">
@@ -576,9 +576,9 @@ def build():
 <p>Retro-pikselowy design system dla katalogów, list ofert, tabel, rankingów i sklepów. Białe panele z czarną ramką 2 px i twardym cieniem, gęste listy, czytelne Archivo i piksel tam, gdzie się patrzy, a nie czyta: liczby, liczniki, ikony.</p>
 <div class="row"><a class="btn btn-primary" href="pierwsze-kroki.html">Pierwsze kroki</a><a class="btn btn-secondary" href="pobierz.html"><span class="icon i-download" aria-hidden="true"></span>Pobierz {VERSION}</a></div></section>
 <div class="kpis"><div class="kpi"><b>{len(CARDS)}</b><span>rodzin komponentów i wzorców</span></div><div class="kpi"><b>{counts.get('stable', 0)}</b><span>stabilnych · {counts.get('preview', 0)} testowych</span></div><div class="kpi"><b>86</b><span>ikon pikselowych (39 + 35 kolorowych + 12 przedmiotów)</span></div><div class="kpi"><b>2</b><span>motywy + tryb wysokiego kontrastu</span></div></div>
-<h2 style="font:900 24px var(--font-sans)">Zacznij tutaj</h2>
+<h2 style="font:900 24px var(--font-text)">Zacznij tutaj</h2>
 <ul class="tiles">{tile('pierwsze-kroki.html', 'Pierwsze kroki', 'Jak podłączyć system w HTML, w projekcie i u agenta AI.', 'flag')}{tile('fundamenty/esencja.html', 'Fundamenty', 'Zasady, kolor, typografia, przestrzeń, ikony, motywy, treści, dostępność.', 'gem')}{tile('komponenty/index.html', 'Komponenty', 'Od przycisku po wykresy — z przykładami na żywo i kodem.', 'chest')}{tile('wzorce/formularz.html', 'Wzorce', 'Formularz w krokach, zaznaczanie wierszy, ładowanie, koszyk.', 'scroll')}{tile('zasoby/zarzadzanie.html', 'Zarządzanie', 'Statusy, wersje, wycofywanie, zgłaszanie zmian, testy.', 'shield')}{tile('pobierz.html', 'Pobierz', 'Paczka ZIP: CSS, JS, ikony, tokeny, design.md, skill dla agenta.', 'coin')}</ul>
-<h2 style="font:900 24px var(--font-sans)">Co nowego</h2><ul class="list-square">{news}</ul>
+<h2 style="font:900 24px var(--font-text)">Co nowego</h2><ul class="list-square">{news}</ul>
 <p><a href="zasoby/historia-zmian.html">Pełna historia zmian</a></p>'''
     page('index.html', 'Design system', body, 'index.html')
     # pierwsze kroki
@@ -609,7 +609,7 @@ def build():
     for s, t, parts in FOUNDATIONS:
         extra = ''
         if s == 'ikony':
-            extra = '<h2 style="font:900 24px var(--font-sans);margin-top:40px">Galeria</h2>' + icon_gallery
+            extra = '<h2 style="font:900 24px var(--font-text);margin-top:40px">Galeria</h2>' + icon_gallery
         if s == 'motywy':
             hc = re.search(r'- \*\*Tryb wysokiego kontrastu.*', DESIGN).group(0)
             extra += '<div class="prose-doc"><h2>Wysoki kontrast</h2>' + md(hc) + '</div>'

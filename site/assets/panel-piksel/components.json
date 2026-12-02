@@ -1,6 +1,6 @@
 {
   "$schema-note": "Rejestr komponentów Panel & Piksel. Status: stable (gotowy, cała checklista §0.2), preview (w systemie, działa, brak części testów lub użycia na 2 ekranach), draft (kandydat — widziany na ekranach, poza systemem), deprecated (wycofywany: działa do wersji removeIn, check_screen ostrzega). Edytuj tutaj; tabela w design.md §0 generuje się przez scripts/sync_system.py.",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "components": [
     {
       "id": "button",
@@ -683,6 +683,312 @@
       ]
     },
     {
+      "id": "app-shell",
+      "name": "Szkielet aplikacji z boczną nawigacją",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".app-shell",
+        ".app-nav",
+        ".app-nav-head",
+        ".app-main"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem",
+        "test na telefonie"
+      ],
+      "js": "ui-controls.js"
+    },
+    {
+      "id": "timeline",
+      "name": "Oś procesu (tylko do odczytu)",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".timeline",
+        ".timeline-date",
+        ".timeline-title",
+        ".timeline-desc"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "button-danger",
+      "name": "Przycisk niszczący",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".btn-danger"
+      ],
+      "docs": "§6.1",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "chip-remove",
+      "name": "Usuwalny chip aktywnego filtra",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".chip-remove",
+        ".chip-clear"
+      ],
+      "docs": "§6.3",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ],
+      "js": "list-controls.js"
+    },
+    {
+      "id": "toc",
+      "name": "Spis sekcji strony",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".toc",
+        ".toc.is-sticky"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ],
+      "js": "ui-controls.js"
+    },
+    {
+      "id": "choice-card",
+      "name": "Karta wyboru (radio-karta)",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".choice-grid",
+        ".choice-card",
+        ".choice-title",
+        ".choice-desc"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "badge-status",
+      "name": "Znacznik statusu",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".badge-status[data-status]"
+      ],
+      "docs": "§6.2",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "description-list",
+      "name": "Lista opisów z pustą wartością",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".desc",
+        "dd[data-empty]"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "score",
+      "name": "Wskaźnik liczbowy w wierszu",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".score",
+        ".score-value",
+        ".score-label"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "doc-preview",
+      "name": "Podgląd dokumentu",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".doc-preview",
+        ".doc-preview-head",
+        ".doc-preview-body"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "map-pins",
+      "name": "Pinezki i legenda mapy",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".map",
+        ".map-canvas",
+        ".map-pin",
+        ".map-legend"
+      ],
+      "docs": "§6.25",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem",
+        "decyzja o bibliotece mapy po stronie hosta"
+      ]
+    },
+    {
+      "id": "skip-link",
+      "name": "Link „Przejdź do treści”",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".skip-link"
+      ],
+      "docs": "§8",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "listbox",
+      "name": "Lista wyboru z biblioteki (listbox)",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".select-trigger",
+        ".listbox",
+        ".option"
+      ],
+      "docs": "§6.14",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "celebrate",
+      "name": "Świętowanie po sukcesie",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".celebrate",
+        ".celebrate-burst"
+      ],
+      "docs": "§4.5",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ],
+      "js": "ui-controls.js"
+    },
+    {
+      "id": "headless-overlays",
+      "name": "Okno i szuflada bez <dialog> (biblioteki headless)",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        ".modal",
+        ".drawer",
+        ".modal-backdrop"
+      ],
+      "docs": "§6.16",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "local-fonts",
+      "name": "Fonty lokalne",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        "fonts.css"
+      ],
+      "docs": "§3.1",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem"
+      ]
+    },
+    {
+      "id": "framework-layer",
+      "name": "Warstwy kaskady, base.css, .pp-root, adapter Tailwind v4, destroy()",
+      "status": "preview",
+      "since": "1.12",
+      "classes": [
+        "@layer panel-piksel",
+        "base.css",
+        ".pp-root",
+        "tokens.tailwind-v4.css"
+      ],
+      "docs": "§9.4–9.5",
+      "example": "examples/komponenty.html#aplikacja",
+      "screens": 1,
+      "missing": [
+        "użycie na 2 ekranach",
+        "test z czytnikiem",
+        "test w aplikacji React z Tailwind v4"
+      ]
+    },
+    {
       "id": "sort-as-tabs",
       "name": "Sortowanie listy jako zakładki (role=tab)",
       "status": "deprecated",
@@ -721,6 +1027,16 @@
       "removeIn": "2.0",
       "replacedBy": ".btn-compact (§6.1)",
       "detect": "\\.btn[^{]*\\{[^}]*height:\\s*3[0-9]px"
+    },
+    {
+      "id": "legacy-token-names",
+      "name": "Stare nazwy tokenów --border, --shadow-sm/md/lg, --font-sans, --chart-1…4",
+      "status": "deprecated",
+      "since": "1.0",
+      "deprecatedIn": "1.12",
+      "removeIn": "2.0",
+      "replacedBy": "--frame, --depth-sm/md/lg, --font-text, --chart-cat-1…4 (kolizje z Tailwind v4 i shadcn, §9.4)",
+      "detect": "var\\(--(border|shadow-(sm|md|lg)|font-sans|chart-[1-4])\\)"
     }
   ]
 }

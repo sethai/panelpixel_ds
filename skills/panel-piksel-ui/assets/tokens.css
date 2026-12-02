@@ -1,5 +1,10 @@
-/* Panel & Piksel — tokens v1.10 (z design.md §9.1)
- * Tryb ciemny: <html data-theme="dark"> (opt-in). Automatycznie wg systemu: <html data-theme="auto">. */
+/* Panel & Piksel — tokens v1.12 (z design.md §9.1)
+ * Tryb ciemny: <html data-theme="dark"> (opt-in). Automatycznie wg systemu: <html data-theme="auto">.
+ * Warstwy kaskady (v1.12): aliasy starych nazw < base.css < components.css. W projekcie z Tailwind v4 zadeklaruj
+ * kolejność NA POCZĄTKU głównego CSS (design.md §9.4):
+ *   @layer panel-piksel-legacy, theme, base, panel-piksel-base, panel-piksel, components, utilities;
+ * Nazwy tokenów nie kolidują z Tailwind v4 ani shadcn (v1.12: --frame, --depth-*, --font-text, --chart-cat-*). */
+@layer panel-piksel-legacy, panel-piksel-base, panel-piksel;
 :root {
   /* kolor — SNES (Jehkoba32) */
   --paper: #F0EDD8;
@@ -35,7 +40,7 @@
   --status-error: var(--danger); --on-status-error: #FFFFFF; /* 4.9:1 */
   /* v1.10: wykresy — kategorie w stałej kolejności (bez kolorów pakietów i statusów); ten sam zestaw w obu trybach,
      sprawdzony validate_palette.js (CVD, kontrast, jasność) na #FFFFFF i #1C284D. Jedna seria: --chart-single. */
-  --chart-1: #B36159; --chart-2: #1BA683; --chart-3: #A6216E; --chart-4: #119955;
+  --chart-cat-1: #B36159; --chart-cat-2: #1BA683; --chart-cat-3: #A6216E; --chart-cat-4: #119955;
   --chart-single: #2D5280;
   --chart-grid: #E6E2CC; --chart-axis: var(--ink-3);
   /* v1.7: warstwy */
@@ -64,7 +69,7 @@
   --tier-common: #7C7C7C;
 
   /* typografia */
-  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-text: "Archivo", system-ui, sans-serif;
   --font-pixel: "Press Start 2P", ui-monospace, monospace;
 
   /* odstępy */
@@ -72,10 +77,10 @@
   --space-6: 24px; --space-8: 32px; --space-12: 48px;
 
   /* kształt i głębia */
-  --border: 2px solid var(--line);
-  --shadow-sm: 2px 2px 0 var(--shadow-color);
-  --shadow-md: 4px 4px 0 var(--shadow-color);
-  --shadow-lg: 6px 6px 0 var(--shadow-color);
+  --frame: 2px solid var(--line);
+  --depth-sm: 2px 2px 0 var(--shadow-color);
+  --depth-md: 4px 4px 0 var(--shadow-color);
+  --depth-lg: 6px 6px 0 var(--shadow-color);
   --notch: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px,
                    100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%,
                    2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
@@ -87,7 +92,7 @@
 @media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; } }
 
 /* ---------- tryb ciemny (v1.6) — te same komponenty, inne tokeny ----------
-   Tokeny złożone (--border, --shadow-*) są powtórzone, bo custom properties liczą się tam, gdzie je zadeklarowano. */
+   Tokeny złożone (--frame, --depth-*) są powtórzone, bo custom properties liczą się tam, gdzie je zadeklarowano. */
 [data-theme="dark"] {
   --paper: #00021C; --paper-dots: rgba(217, 76, 135, .18);
   --surface: #1C284D;
@@ -103,8 +108,8 @@
   --status-error: #F27961; --on-status-error: #00021C;
   --chart-single: #A3CCD9; --chart-grid: #2D5280;
   --tier-legendary: #F8B800; --tier-epic: #9878F8; --tier-rare: #3CBCFC; --tier-common: #BCBCBC;
-  --border: 2px solid var(--line);
-  --shadow-sm: 2px 2px 0 var(--shadow-color); --shadow-md: 4px 4px 0 var(--shadow-color); --shadow-lg: 6px 6px 0 var(--shadow-color);
+  --frame: 2px solid var(--line);
+  --depth-sm: 2px 2px 0 var(--shadow-color); --depth-md: 4px 4px 0 var(--shadow-color); --depth-lg: 6px 6px 0 var(--shadow-color);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -123,8 +128,21 @@
     --status-error: #F27961; --on-status-error: #00021C;
     --chart-single: #A3CCD9; --chart-grid: #2D5280;
     --tier-legendary: #F8B800; --tier-epic: #9878F8; --tier-rare: #3CBCFC; --tier-common: #BCBCBC;
-    --border: 2px solid var(--line);
-    --shadow-sm: 2px 2px 0 var(--shadow-color); --shadow-md: 4px 4px 0 var(--shadow-color); --shadow-lg: 6px 6px 0 var(--shadow-color);
+    --frame: 2px solid var(--line);
+    --depth-sm: 2px 2px 0 var(--shadow-color); --depth-md: 4px 4px 0 var(--shadow-color); --depth-lg: 6px 6px 0 var(--shadow-color);
     color-scheme: dark;
+  }
+}
+
+/* ---------- v1.12: stare nazwy jako aliasy (wycofywane, usunięcie w 2.0) ----------
+   W warstwie o najniższym priorytecie: jeśli host (Tailwind v4, shadcn) definiuje --border, --shadow-*, --font-sans
+   albo --chart-1…5 po swojemu, jego wartości wygrywają, a komponenty systemu i tak używają nowych nazw.
+   Selektor [data-theme] — alias liczy się w każdym miejscu, gdzie zmienia się motyw. */
+@layer panel-piksel-legacy {
+  :root, [data-theme] {
+    --border: var(--frame);
+    --shadow-sm: var(--depth-sm); --shadow-md: var(--depth-md); --shadow-lg: var(--depth-lg);
+    --font-sans: var(--font-text);
+    --chart-1: var(--chart-cat-1); --chart-2: var(--chart-cat-2); --chart-3: var(--chart-cat-3); --chart-4: var(--chart-cat-4);
   }
 }

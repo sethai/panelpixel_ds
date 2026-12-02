@@ -4,17 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Komponenty · Panel i Piksel v1.7</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
   <!-- System Panel & Piksel — jedyne źródło stylów komponentów -->
+  <link rel="stylesheet" href="../assets/fonts.css">
   <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/base.css">
   <link rel="stylesheet" href="../assets/components.css">
   <link rel="stylesheet" href="../assets/icons.css">
   <!-- Style tej strony: tylko układ katalogu, wyłącznie tokeny -->
   <style id="screen">
-    .ex { margin: 40px 0 0; padding-top: 24px; border-top: var(--border); }
-    .ex > h2 { margin: 0 0 4px; font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; }
+    .ex { margin: 40px 0 0; padding-top: 24px; border-top: var(--frame); }
+    .ex > h2 { margin: 0 0 4px; font: 900 18px/28px var(--font-text); letter-spacing: -.45px; }
     .ex > p { margin: 0 0 16px; max-width: 76ch; color: var(--ink-2); font-size: 14px; }
     .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
     .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; align-items: start; }
@@ -26,16 +25,19 @@
     .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
     .shop-grid > li { display: flex; } .shop-grid > li > .card { flex: 1; }
     .wallet-sprite { display: inline-flex; align-items: center; gap: 6px; } .wallet-value { font: 10px/1 var(--font-pixel); }
+    .demo-shell { min-height: 0; border: var(--frame); box-shadow: var(--depth-md); background: var(--paper); }
+    .demo-shell .app-nav { position: static; height: auto; }
+    #widok-mapa .map-canvas { min-height: 240px; }
   </style>
 </head>
 <body class="bg-dots">
-<a class="sr-only" href="#tresc">Przejdź do treści</a>
+<a class="skip-link" href="#tresc">Przejdź do treści</a>
 <header class="site-header">
   <div class="container">
     <a class="logo" href="#tresc">PANEL<span>&amp;PIKSEL</span></a>
     <button class="icon-btn is-boxed nav-toggle" type="button" aria-expanded="false" aria-controls="nav-main" aria-label="Menu"><span class="icon i-menu" aria-hidden="true"></span></button>
     <nav class="site-nav" id="nav-main" aria-label="Sekcje" data-collapsible>
-      <a href="#przyciski">Przyciski</a><a href="#listy">Listy</a><a href="#tabele">Tabele</a><a href="#sklep">Sklep</a><a href="#stany">Stany</a><a href="#powiadomienia">Powiadomienia</a><a href="#formularze">Formularze</a><a href="#nakladki">Nakładki</a><a href="ikony.html">Ikony</a>
+      <a href="#przyciski">Przyciski</a><a href="#listy">Listy</a><a href="#tabele">Tabele</a><a href="#sklep">Sklep</a><a href="#stany">Stany</a><a href="#powiadomienia">Powiadomienia</a><a href="#formularze">Formularze</a><a href="#nakladki">Nakładki</a><a href="#aplikacja">Aplikacja</a><a href="ikony.html">Ikony</a>
     </nav>
     <div class="tabs theme-switch" role="group" aria-label="Motyw" id="theme">
       <button type="button" aria-pressed="true" data-theme-set="light">Jasny</button>
@@ -45,9 +47,9 @@
   </div>
 </header>
 
-<main id="tresc" class="container">
+<main id="tresc" class="container" tabindex="-1">
   <div class="page-head"><div>
-    <h1>Komponenty i stany · v1.7</h1>
+    <h1>Komponenty i stany · v1.12</h1>
     <p>Katalog wzorców do kopiowania. Wszystko poniżej używa wyłącznie <code>tokens.css</code> i <code>components.css</code>; sortowanie, filtry i przełączniki działają (<code>list-controls.js</code>, <code>table-sort.js</code>, <code>ui-controls.js</code>); ikony z <code>icons.css</code>. Poniżej 600 px nawigacja zwija się do przycisku „Menu”, poniżej 900 px filtry otwierają się w szufladzie. Dane są przykładowe. Przełącznik motywu w nagłówku ustawia <code>data-theme</code> na <code>&lt;html&gt;</code>.</p>
   </div></div>
 
@@ -322,7 +324,7 @@
           <label class="radio"><input type="radio" name="tryb-r" value="biuro" disabled>Stacjonarnie (brak ofert)</label>
         </fieldset>
         <button class="switch" type="button" role="switch" aria-checked="true"><span class="switch-track" aria-hidden="true"></span>Powiadomienia o nowych ofertach<span class="switch-state" aria-hidden="true">WŁ</span></button>
-        <div><span class="k" style="display:block;margin-bottom:6px;font:700 14px var(--font-sans)" id="qty-l">Liczba sztuk</span>
+        <div><span class="k" style="display:block;margin-bottom:6px;font:700 14px var(--font-text)" id="qty-l">Liczba sztuk</span>
           <div class="stepper"><button type="button" data-step="-1" aria-label="Mniej sztuk"><span class="icon i-minus" aria-hidden="true"></span></button><input type="number" min="1" max="9" value="1" aria-labelledby="qty-l"><button type="button" data-step="1" aria-label="Więcej sztuk"><span class="icon i-plus" aria-hidden="true"></span></button></div></div>
       </div>
       <div class="stack" style="display:grid;gap:16px">
@@ -330,7 +332,7 @@
         <div class="field"><label for="f-id">Numer oferty</label><input id="f-id" type="text" value="PP-2026-0412" readonly><p class="field-hint">Tylko do odczytu — nadawany automatycznie.</p></div>
         <div class="field"><label for="f-pkg">Pakiet</label><input id="f-pkg" type="text" value="Epicki" disabled><p class="field-hint">Zmiana pakietu po publikacji jest niedostępna.</p></div>
       </div>
-      <div class="field"><span style="display:block;margin:0 0 6px;font:700 14px var(--font-sans)" id="cv-l">CV</span>
+      <div class="field"><span style="display:block;margin:0 0 6px;font:700 14px var(--font-text)" id="cv-l">CV</span>
         <label class="upload" data-max-mb="5"><input type="file" id="f-cv" accept=".pdf,.doc,.docx" aria-labelledby="cv-l" aria-describedby="cv-h">
           <span class="icon icon-lg i-upload" aria-hidden="true"></span><span class="upload-title">Przeciągnij plik albo <u>wybierz z dysku</u></span><span class="upload-hint" id="cv-h">PDF lub DOC, do 5 MB</span></label>
         <p class="field-error" data-upload-error hidden></p>
@@ -354,6 +356,131 @@
         </ul></div>
       <span>Widełki B2B <span class="tip"><button class="icon-btn" type="button" aria-describedby="tip-b2b" aria-label="Co to znaczy?"><span class="icon i-info" aria-hidden="true"></span></button><span class="tip-body" role="tooltip" id="tip-b2b">Kwota netto na fakturze, bez VAT. Zawiera ubezpieczenie i podatki po Twojej stronie.</span></span></span>
     </div>
+  </section>
+  <!-- ============ APLIKACJA (v1.12) ============ -->
+  <section class="ex" id="aplikacja" aria-labelledby="h-app">
+    <h2 id="h-app">Panele aplikacji (v1.12)</h2>
+    <p>Elementy z migracji aplikacji React: szkielet z boczną nawigacją, znacznik statusu, wskaźnik liczbowy, lista opisów z pustą wartością, oś procesu, karta wyboru, usuwalne chipy filtrów, przełącznik widoku jako linki, spis sekcji, podgląd dokumentu, pinezki mapy, lista wyboru z biblioteki, przycisk niszczący i świętowanie po sukcesie.</p>
+
+    <div class="app-shell demo-shell">
+      <aside class="app-nav">
+        <div class="app-nav-head">
+          <span class="avatar" style="--av:var(--avatar-2)" aria-hidden="true">AK</span>
+          <span class="app-nav-who"><b>Anna Kowalska</b><span>Kandydatka</span></span>
+          <button class="icon-btn is-boxed nav-toggle" type="button" aria-expanded="false" aria-controls="app-menu" aria-label="Menu panelu"><span class="icon i-menu" aria-hidden="true"></span></button>
+        </div>
+        <nav id="app-menu" aria-label="Panel kandydata" data-collapsible>
+          <a href="#aplikacja" aria-current="page"><span class="icon i-dashboard" aria-hidden="true"></span>Przegląd</a>
+          <a href="#app-profil"><span class="icon i-user" aria-hidden="true"></span>Profil</a>
+          <a href="#app-zapisane"><span class="icon i-bookmark" aria-hidden="true"></span>Zapisane</a>
+          <a href="#app-aplikacje"><span class="icon i-file" aria-hidden="true"></span>Aplikacje</a>
+          <hr class="nav-sep">
+          <a href="#app-ustawienia"><span class="icon i-settings" aria-hidden="true"></span>Ustawienia</a>
+          <a href="#app-wyloguj"><span class="icon i-logout" aria-hidden="true"></span>Zmień osobę</a>
+        </nav>
+      </aside>
+      <div class="app-main">
+        <div class="stats">
+          <div class="stat"><span class="stat-label">Aplikacje</span><span class="stat-value">4</span></div>
+          <div class="stat"><span class="stat-label">Zaproszenia</span><span class="stat-value">1</span></div>
+          <div class="stat"><span class="stat-label">Zapisane oferty</span><span class="stat-value">12</span></div>
+        </div>
+        <div class="table-wrap" style="margin-top:16px"><table class="table">
+          <caption class="sr-only">Moje aplikacje</caption>
+          <thead><tr><th scope="col">Oferta</th><th scope="col">Etap</th><th scope="col">Dopasowanie</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Senior Unity Developer</td><td><span class="badge badge-status" data-status="success"><span class="icon icon-sm i-success" aria-hidden="true"></span>Zaproszenie</span></td><td><span class="score"><span class="score-value">87</span><span class="score-label">na 100</span></span></td></tr>
+            <tr><td class="name">Frontend Developer (React)</td><td><span class="badge badge-status" data-status="info"><span class="icon icon-sm i-hourglass" aria-hidden="true"></span>W ocenie</span></td><td><span class="score"><span class="score-value">72</span><span class="score-label">na 100</span></span></td></tr>
+            <tr><td class="name">QA Engineer</td><td><span class="badge badge-status" data-status="error"><span class="icon icon-sm i-error" aria-hidden="true"></span>Odrzucona</span></td><td><span class="score"><span class="score-value">41</span><span class="score-label">na 100</span></span></td></tr>
+            <tr><td class="name">Backend Developer (Go)</td><td><span class="badge badge-status" data-status="neutral"><span class="icon icon-sm i-edit" aria-hidden="true"></span>Szkic</span></td><td><span class="score"><span class="score-value">—</span><span class="score-label">brak oceny</span></span></td></tr>
+          </tbody></table></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:24px">
+      <section class="panel" aria-labelledby="h-desc" id="app-profil">
+        <div class="panel-head"><h3 id="h-desc">Mój zakres</h3></div>
+        <dl class="desc" style="margin-top:8px">
+          <div><dt>Stanowisko</dt><dd>Senior Unity Developer</dd></div>
+          <div><dt>Miasto</dt><dd>Kraków / zdalnie</dd></div>
+          <div><dt>Widełki</dt><dd>22 000–28 000 zł netto B2B</dd></div>
+          <div><dt>Telefon</dt><dd data-empty>nie podano</dd></div>
+        </dl>
+      </section>
+      <section class="panel" aria-labelledby="h-tl" id="app-aplikacje">
+        <div class="panel-head"><h3 id="h-tl">Przebieg aplikacji</h3></div>
+        <ol class="timeline" style="margin-top:12px">
+          <li class="is-done"><span class="timeline-date">12.11.2026</span><b class="timeline-title">Wysłana</b><p class="timeline-desc">CV i list motywacyjny dotarły do Smoczej Jamy.</p></li>
+          <li class="is-done"><span class="timeline-date">14.11.2026</span><b class="timeline-title">Wstępna ocena</b><p class="timeline-desc">Dopasowanie 87/100.</p></li>
+          <li aria-current="step"><span class="timeline-date">18.11.2026</span><b class="timeline-title">Zaproszenie na rozmowę</b><p class="timeline-desc">Rozmowa 21.11, 10:00, online.</p></li>
+          <li><b class="timeline-title">Decyzja</b><span class="timeline-state">jeszcze nie</span></li>
+        </ol>
+        <ol class="timeline" style="margin-top:20px" aria-label="Przebieg innej aplikacji">
+          <li class="is-done"><span class="timeline-date">02.11.2026</span><b class="timeline-title">Wysłana</b></li>
+          <li class="is-stopped"><span class="timeline-date">06.11.2026</span><b class="timeline-title">Odrzucona</b><p class="timeline-desc">Firma wybrała osobę z większym doświadczeniem w testach automatycznych.</p></li>
+        </ol>
+      </section>
+    </div>
+
+    <h3 style="margin:24px 0 8px;font:800 16px var(--font-text)" id="h-choice">Karta wyboru — kim jesteś?</h3>
+    <div class="choice-grid" role="radiogroup" aria-labelledby="h-choice">
+      <label class="choice-card"><input type="radio" name="osoba" value="anna" checked><span class="avatar avatar-xl" style="--av:var(--avatar-2)" aria-hidden="true">AK</span><span class="choice-body"><b class="choice-title">Anna Kowalska</b><span class="choice-desc">Kandydatka · Unity, C#</span></span></label>
+      <label class="choice-card"><input type="radio" name="osoba" value="piotr"><span class="avatar avatar-xl" style="--av:var(--avatar-1)" aria-hidden="true">PB</span><span class="choice-body"><b class="choice-title">Piotr Bąk</b><span class="choice-desc">Rekruter · Smocza Jama</span></span></label>
+      <label class="choice-card"><input type="radio" name="osoba" value="ola" disabled><span class="avatar avatar-xl" style="--av:var(--avatar-4)" aria-hidden="true">OL</span><span class="choice-body"><b class="choice-title">Ola Lis</b><span class="choice-desc">Niedostępna w tej wersji</span></span></label>
+    </div>
+
+    <div class="grid2" style="margin-top:24px">
+      <div class="stack" style="display:grid;gap:16px">
+        <div>
+          <p class="note" style="margin:0 0 8px">Aktywne filtry (usuwalne chipy) i przełącznik widoku jako linki (<code>aria-current="page"</code>):</p>
+          <div class="row" id="demo-chips">
+            <button class="chip chip-remove" type="button" aria-label="Usuń filtr: Zdalnie">Zdalnie<span class="icon icon-sm i-close" aria-hidden="true"></span></button>
+            <button class="chip chip-remove" type="button" aria-label="Usuń filtr: Senior">Senior<span class="icon icon-sm i-close" aria-hidden="true"></span></button>
+            <button class="chip-clear" type="button">Wyczyść filtry</button>
+          </div>
+        </div>
+        <nav class="tabs" aria-label="Widok wyników" style="justify-self:start"><a href="#widok-lista" aria-current="page"><span class="icon icon-sm i-list" aria-hidden="true"></span>&nbsp;Lista</a><a href="#widok-mapa"><span class="icon icon-sm i-map" aria-hidden="true"></span>&nbsp;Mapa</a></nav>
+        <div class="map" id="widok-mapa">
+          <div class="map-canvas bg-dots" aria-label="Mapa ofert" role="group">
+            <button class="map-pin" type="button" style="left:30%;top:42%" aria-pressed="true" aria-label="Kraków: 12 ofert">12</button>
+            <button class="map-pin" type="button" style="left:58%;top:30%" aria-pressed="false" aria-label="Warszawa: 31 ofert">31</button>
+            <button class="map-pin" type="button" style="left:44%;top:78%" aria-pressed="false" aria-label="Katowice: 4 oferty">4</button>
+          </div>
+        </div>
+      </div>
+      <div class="stack" style="display:grid;gap:16px">
+        <figure class="doc-preview">
+          <figcaption class="doc-preview-head"><span class="icon i-file" aria-hidden="true"></span><span class="doc-preview-name">CV-Anna-Kowalska.pdf</span><span class="doc-preview-meta">248 KB</span><a class="icon-btn" href="#aplikacja" aria-label="Pobierz CV-Anna-Kowalska.pdf"><span class="icon i-download" aria-hidden="true"></span></a></figcaption>
+          <div class="doc-preview-body" tabindex="0" role="region" aria-label="Treść CV-Anna-Kowalska.pdf" style="max-height:220px">
+            <h4 style="margin:0 0 4px">Anna Kowalska</h4><p style="margin:0 0 12px">Senior Unity Developer · Kraków</p>
+            <p><b>Doświadczenie</b><br>2021–2026 · Smocza Jama Studio — gry mobilne, Unity, C#, DOTS.<br>2018–2021 · 8bit Atelier — narzędzia edytora, optymalizacja renderowania.</p>
+            <p><b>Umiejętności</b><br>Unity, C#, DOTS, Shader Graph, testy automatyczne, Git.</p>
+            <p><b>Języki</b><br>polski (ojczysty), angielski (C1).</p>
+          </div>
+        </figure>
+        <div class="field" style="max-width:280px">
+          <label id="ls-label">Miasto (lista z biblioteki)</label>
+          <div class="select"><button class="select-trigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ls-label ls-trigger" id="ls-trigger" aria-controls="ls-list">Kraków</button></div>
+          <ul class="listbox" role="listbox" id="ls-list" aria-labelledby="ls-label" hidden style="position:relative;margin-top:4px">
+            <li class="option" role="option" aria-selected="false">Cała Polska</li>
+            <li class="option" role="option" aria-selected="true">Kraków</li>
+            <li class="option" role="option" aria-selected="false" data-highlighted>Warszawa</li>
+            <li class="option" role="option" aria-disabled="true">Gdańsk (brak ofert)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:24px" id="app-ustawienia">
+      <button class="btn btn-secondary" type="button" data-dialog-open="okno-reset">Usuń dane…</button>
+      <div class="celebrate-host" id="celebrate-demo"><button class="btn btn-primary" type="button" data-celebrate>Wyślij aplikację</button></div>
+      <nav class="toc" aria-label="Na tej stronie (przykład)" data-toc style="min-width:200px"><a href="#app-profil">Mój zakres</a><a href="#app-aplikacje">Przebieg</a><a href="#app-ustawienia">Ustawienia</a></nav>
+    </div>
+    <dialog class="modal" id="okno-reset" aria-labelledby="okno-reset-h">
+      <div class="modal-head"><h2 id="okno-reset-h">Usunąć wszystkie dane?</h2><button class="icon-btn" type="button" data-dialog-close aria-label="Zamknij"><span class="icon i-close" aria-hidden="true"></span></button></div>
+      <div class="modal-body"><p>Profil, zapisane oferty i aplikacje znikną z tej przeglądarki. Tej operacji nie można cofnąć — najpierw pobierz kopię.</p></div>
+      <div class="modal-foot"><button class="btn btn-secondary" type="button" data-dialog-close>Anuluj</button><button class="btn btn-danger" type="button" data-dialog-close>Usuń dane</button></div>
+    </dialog>
   </section>
 </main>
 
@@ -412,6 +539,25 @@
   var TOASTS = { success: { title: 'Zapisano ofertę', text: 'Znajdziesz ją w zakładce „Zapisane”.' }, info: { title: 'Nowe oferty w Twojej kategorii', text: '4 oferty od wczoraj.' }, error: { title: 'Nie udało się wysłać CV', text: 'Plik jest uszkodzony — wgraj go ponownie.' } };
   document.querySelectorAll('[data-toast]').forEach(function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-toast'); ppToast({ status: k, title: TOASTS[k].title, text: TOASTS[k].text }); }); });
   document.getElementById('apply-form').addEventListener('pp:valid', function () { document.getElementById('okno-aplikuj').close(); ppToast({ status: 'success', title: 'Aplikacja wysłana', text: 'Smocza Jama Studio dostała Twoje zgłoszenie.' }); });
+  // v1.12: pinezki mapy (jedna wybrana), chipy filtrów, lista wyboru, świętowanie
+  var pins = document.querySelectorAll('.map-pin');
+  pins.forEach(function (p) { p.addEventListener('click', function () { pins.forEach(function (x) { x.setAttribute('aria-pressed', String(x === p)); }); live.textContent = p.getAttribute('aria-label'); }); });
+  var chipBox = document.getElementById('demo-chips');
+  chipBox.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.classList.contains('chip-clear')) chipBox.querySelectorAll('.chip-remove').forEach(function (c) { c.remove(); });
+    else b.remove();
+    live.textContent = 'Filtr usunięty';
+  });
+  var trig = document.getElementById('ls-trigger'), lb = document.getElementById('ls-list');
+  function lbOpen(o) { lb.hidden = !o; trig.setAttribute('aria-expanded', String(o)); }
+  trig.addEventListener('click', function () { lbOpen(lb.hidden); });
+  lb.addEventListener('click', function (e) {
+    var o = e.target.closest('.option'); if (!o || o.getAttribute('aria-disabled') === 'true') return;
+    lb.querySelectorAll('.option').forEach(function (x) { x.setAttribute('aria-selected', String(x === o)); });
+    trig.textContent = o.textContent; lbOpen(false); trig.focus();
+  });
+  document.querySelectorAll('[data-celebrate]').forEach(function (b) { b.addEventListener('click', function () { ppCelebrate(document.getElementById('celebrate-demo')); ppToast({ status: 'success', title: 'Aplikacja wysłana', text: 'Powodzenia na rozmowie!' }); }); });
   // blokada: aria-disabled nie wykonuje akcji
   document.querySelectorAll('.btn[aria-disabled="true"]:not(.is-loading)').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); live.textContent = 'Akcja niedostępna: ' + (document.getElementById(b.getAttribute('aria-describedby') || '') || {}).textContent; }); });
 })();

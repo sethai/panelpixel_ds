@@ -32,9 +32,28 @@
  * PRZEŁĄCZNIK <button class="btn btn-secondary" aria-pressed="false" data-label-on="Zapisano" data-label-off="Zapisz ofertę">
  *
  * Zmiany są ogłaszane czytnikom ekranu przez niewidoczny region aria-live.
+ *
+ * W FRAMEWORKU (v1.12): skrypt zmienia kolejność i widoczność elementów listy — NIE używaj go na listach, które renderuje
+ * React/Vue/Svelte (framework nadpisze zmiany). Tam zachowanie realizuje aplikacja, a wygląd i ARIA zostają te same
+ * (design.md §9.5, kontrakty stanów). Na statycznym HTML: ppListControls.initAll(root) / ppListControls.destroy(root).
  */
 (function () {
   'use strict';
+  // v1.12: destroy(root) — zdejmuje nasłuchy dodane przez initAll(root) i czyści znaczniki __pp*, żeby framework (React, Vue)
+  // mógł po ponownym renderze wywołać initAll(root) jeszcze raz. Zmian w DOM nie cofa — przy renderze robi to framework.
+  var SCOPES = [];
+  function track(root, fn) {
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, proto = EventTarget.prototype, orig = proto.addEventListener;
+    if (ac) proto.addEventListener = function (t, l, o) { var opt = o && typeof o === 'object' ? Object.assign({}, o) : { capture: !!o }; if (!opt.signal) opt.signal = ac.signal; return orig.call(this, t, l, opt); };
+    try { fn(); } finally { proto.addEventListener = orig; }
+    if (ac) SCOPES.push({ root: root || document, ac: ac });
+  }
+  function destroy(root) {
+    root = root || document;
+    SCOPES = SCOPES.filter(function (s) { var inside = s.root === root || (s.root !== document && root.contains && root.contains(s.root)); if (inside) s.ac.abort(); return !inside; });
+    var els = [root === document ? document.documentElement : root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+    els.forEach(function (el) { Object.keys(el).forEach(function (k) { if (k.indexOf('__pp') === 0) { if (el[k] && typeof el[k].disconnect === 'function') el[k].disconnect(); try { delete el[k]; } catch (e) { el[k] = undefined; } } }); });
+  }
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
   function plural(n, forms) {
@@ -214,7 +233,8 @@
         box.innerHTML = '';
         chips.forEach(function (ch) {
           var b = document.createElement('button');
-          b.type = 'button'; b.className = 'chip'; b.textContent = ch.label + ' ×';
+          b.type = 'button'; b.className = 'chip chip-remove'; b.textContent = ch.label;
+          var ic = document.createElement('span'); ic.className = 'icon icon-sm i-close'; ic.setAttribute('aria-hidden', 'true'); b.appendChild(ic);
           b.setAttribute('aria-label', 'Usuń filtr: ' + ch.label);
           b.addEventListener('click', function () { ch.input.checked = false; apply(true); });
           box.appendChild(b);
@@ -251,11 +271,12 @@
     });
   }
 
-  function initAll(root) {
+  function initAll(root) { track(root, function () { initAll0(root); }); }
+  function initAll0(root) {
     $$('[data-list]', root).forEach(function (l) { if (!l.__ppList) { l.__ppList = true; setup(l); } });
     toggles(root);
   }
-  window.ppListControls = { initAll: initAll };
+  window.ppListControls = { initAll: initAll, destroy: destroy };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initAll(); });
   else initAll();
 })();

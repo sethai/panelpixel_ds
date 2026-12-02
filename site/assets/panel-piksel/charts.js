@@ -1,7 +1,7 @@
 /* Panel & Piksel — wykresy pikselowe v1.0 (system v1.8)
  *
  * Rysuje SVG z danych w <script type="application/json"> wewnątrz <figure class="chart" data-chart="…">.
- * Kolory tylko z tokenów (jedna seria: --chart-single; kategorie w segments: --chart-1…4), proste narożniki, cienkie słupki (≤ 24 px), linia 2 px, znaczniki 8 px,
+ * Kolory tylko z tokenów (jedna seria: --chart-single; kategorie w segments: --chart-cat-1…4), proste narożniki, cienkie słupki (≤ 24 px), linia 2 px, znaczniki 8 px,
  * siatka 1 px, podpisy selektywnie (maksimum i ostatnia wartość), dymek po najechaniu, tabela danych pod wykresem.
  *
  * <figure class="chart" data-chart="columns">
@@ -141,7 +141,7 @@
       order.forEach(function (k, r) {
         var v = d.values[k], yy = r * row + 8, len = Math.max(2, px(v / max * bw2));
         var lab = el('text', { x: 0, y: yy + 12, class: 'lbl-cat' }, svg); lab.textContent = d.labels[k];
-        lab.setAttribute('style', 'font:600 13px var(--font-sans);fill:var(--ink)');
+        lab.setAttribute('style', 'font:600 13px var(--font-text);fill:var(--ink)');
         el('rect', { x: lw, y: yy, width: len, height: bh, style: 'fill:var(--chart-single)' }, svg);
         var vt = el('text', { x: lw + len + 6, y: yy + 12, class: 'lbl-strong' }, svg); vt.textContent = compact(v);
         var hit = el('rect', { x: 0, y: yy - 6, width: W, height: row, class: 'hit' }, svg);
@@ -183,7 +183,25 @@
     table(fig, d, kind);
   }
 
-  function initAll(root) {
+
+  // v1.12: destroy(root) — zdejmuje nasłuchy dodane przez initAll(root) i czyści znaczniki __pp*, żeby framework (React, Vue)
+  // mógł po ponownym renderze wywołać initAll(root) jeszcze raz. Zmian w DOM nie cofa — przy renderze robi to framework.
+  var SCOPES = [];
+  function track(root, fn) {
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, proto = EventTarget.prototype, orig = proto.addEventListener;
+    if (ac) proto.addEventListener = function (t, l, o) { var opt = o && typeof o === 'object' ? Object.assign({}, o) : { capture: !!o }; if (!opt.signal) opt.signal = ac.signal; return orig.call(this, t, l, opt); };
+    try { fn(); } finally { proto.addEventListener = orig; }
+    if (ac) SCOPES.push({ root: root || document, ac: ac });
+  }
+  function destroy(root) {
+    root = root || document;
+    SCOPES = SCOPES.filter(function (s) { var inside = s.root === root || (s.root !== document && root.contains && root.contains(s.root)); if (inside) s.ac.abort(); return !inside; });
+    var els = [root === document ? document.documentElement : root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+    els.forEach(function (el) { Object.keys(el).forEach(function (k) { if (k.indexOf('__pp') === 0) { if (el[k] && typeof el[k].disconnect === 'function') el[k].disconnect(); try { delete el[k]; } catch (e) { el[k] = undefined; } } }); });
+  }
+
+  function initAll(root) { track(root, function () { initAll0(root); }); }
+  function initAll0(root) {
     var figs = Array.prototype.slice.call((root || document).querySelectorAll('.chart[data-chart], .chart-spark[data-chart]'));
     figs.forEach(function (f) {
       render(f);
@@ -194,7 +212,7 @@
       }
     });
   }
-  window.ppCharts = { initAll: initAll, render: render };
+  window.ppCharts = { initAll: initAll, destroy: destroy, render: render };
   function start() { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { initAll(); }); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

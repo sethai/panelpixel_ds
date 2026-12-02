@@ -75,13 +75,32 @@
     });
   }
 
+
+  // v1.12: destroy(root) — zdejmuje nasłuchy dodane przez initAll(root) i czyści znaczniki __pp*, żeby framework (React, Vue)
+  // mógł po ponownym renderze wywołać initAll(root) jeszcze raz. Zmian w DOM nie cofa — przy renderze robi to framework.
+  var SCOPES = [];
+  function track(root, fn) {
+    var ac = typeof AbortController === 'function' ? new AbortController() : null, proto = EventTarget.prototype, orig = proto.addEventListener;
+    if (ac) proto.addEventListener = function (t, l, o) { var opt = o && typeof o === 'object' ? Object.assign({}, o) : { capture: !!o }; if (!opt.signal) opt.signal = ac.signal; return orig.call(this, t, l, opt); };
+    try { fn(); } finally { proto.addEventListener = orig; }
+    if (ac) SCOPES.push({ root: root || document, ac: ac });
+  }
+  function destroy(root) {
+    root = root || document;
+    SCOPES = SCOPES.filter(function (s) { var inside = s.root === root || (s.root !== document && root.contains && root.contains(s.root)); if (inside) s.ac.abort(); return !inside; });
+    var els = [root === document ? document.documentElement : root].concat(Array.prototype.slice.call(root.querySelectorAll('*')));
+    els.forEach(function (el) { Object.keys(el).forEach(function (k) { if (k.indexOf('__pp') === 0) { if (el[k] && typeof el[k].disconnect === 'function') el[k].disconnect(); try { delete el[k]; } catch (e) { el[k] = undefined; } } }); });
+  }
+
   function initAll(root) {
-    Array.prototype.forEach.call((root || document).querySelectorAll('table'), function (t) {
-      if (t.querySelector('th .sort') && !t.hasAttribute('data-sort-manual')) init(t);
+    track(root, function () {
+      Array.prototype.forEach.call((root || document).querySelectorAll('table'), function (t) {
+        if (t.querySelector('th .sort') && !t.hasAttribute('data-sort-manual')) init(t);
+      });
     });
   }
 
-  window.ppTableSort = { init: init, initAll: initAll };
+  window.ppTableSort = { init: init, initAll: initAll, destroy: destroy };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { initAll(); });
   else initAll();
 })();

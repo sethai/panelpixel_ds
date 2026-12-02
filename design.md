@@ -1,7 +1,7 @@
 # Panel & Piksel — design system
 
 > Retro-pikselowy system dla katalogów, listingów, tabel, rankingów i sklepów.
-> Wersja **1.11.0** · 2026-11-10 · status: **zaakceptowany; dokumentacja komponentów v1.2 zaakceptowana, wartości do walidacji w implementacji**
+> Wersja **1.12.0** · 2026-11-10 · status: **zaakceptowany; dokumentacja komponentów v1.2 zaakceptowana, wartości do walidacji w implementacji**
 
 Ten plik jest samodzielną specyfikacją do użycia w kolejnych projektach. Zawiera zasady, tokeny, komponenty, wzorce układu, dostępność i gotowy kod CSS. Uzasadnienia i dowody (zrzuty, pomiary) są w materiałach badawczych:
 
@@ -19,6 +19,9 @@ Pakiet = ten plik (zasady) + fundament w kodzie + przykłady. Nie pisz własnych
 | Co | Ścieżka (względem katalogu repozytorium) |
 |---|---|
 | Tokeny (kolory, typografia, odstępy, cienie, tryb ciemny) | `skills/panel-piksel-ui/assets/tokens.css` |
+| Fonty lokalnie (Archivo, Press Start 2P, OFL) | `skills/panel-piksel-ui/assets/fonts.css` + `assets/fonts/` |
+| Globalne style elementów (body, fieldset, legend) — opcjonalnie | `skills/panel-piksel-ui/assets/base.css` |
+| Adapter Tailwind v4 (`@theme inline`) | `skills/panel-piksel-ui/assets/tokens.tailwind-v4.css` (§9.4) |
 | Komponenty (klasy z §6) | `skills/panel-piksel-ui/assets/components.css` |
 | Zachowanie list kart (sortowanie, filtry, licznik, przełączniki) | `skills/panel-piksel-ui/assets/list-controls.js` |
 | Sortowanie tabel | `skills/panel-piksel-ui/assets/table-sort.js` |
@@ -29,15 +32,17 @@ Pakiet = ten plik (zasady) + fundament w kodzie + przykłady. Nie pisz własnych
 | **Katalog przykładów: wszystkie komponenty, warianty i stany, jasny i ciemny** | `skills/panel-piksel-ui/examples/komponenty.html` |
 | Katalog ikon | `skills/panel-piksel-ui/examples/ikony.html` |
 | Wzorce: formularz w krokach, zaznaczanie wierszy, ładowanie i „Pokaż więcej”, wykresy | `skills/panel-piksel-ui/examples/wzorce.html` |
-| Złożone strony (przykłady całych ekranów) | `screens/landing/index.html` (landing), `skills/panel-piksel-ui-workspace/iteration-1/*/with_skill/outputs/*.html` (lista ofert, ranking, sklep, katalog, szczegóły, panel pracodawcy) |
+| Złożone strony (przykłady całych ekranów) — **tylko w repozytorium systemu** | `screens/landing/index.html` (landing), `skills/panel-piksel-ui-workspace/iteration-1/*/with_skill/outputs/*.html` (lista ofert, ranking, sklep, katalog, szczegóły, panel pracodawcy) |
+| Decyzje, kandydaci, wzorce testu wizualnego — **tylko w repozytorium systemu** (https://github.com/sethai/panelpixel_ds), nie w paczce skillu | `docs/decyzje-v1-1.html`, `docs/kandydaci.html`, `tests/visual/` |
 | Przepisy ekranów | `skills/panel-piksel-ui/references/screen-recipes.md` |
 | Kontrola | `scripts/check_screen.py` (zasady), `scripts/render_check.py` (render 1280/390 px + test klikania), `scripts/inline_css.py` (jeden przenośny plik) w `skills/panel-piksel-ui/` |
 
-Import w HTML (fonty z Google Fonts mają polskie znaki):
+Import w HTML (fonty lokalnie z polskimi znakami; zamiast `fonts.css` można podlinkować Google Fonts — §3.1):
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./panel-piksel/fonts.css">
 <link rel="stylesheet" href="./panel-piksel/tokens.css">
+<link rel="stylesheet" href="./panel-piksel/base.css">
 <link rel="stylesheet" href="./panel-piksel/components.css">
 <link rel="stylesheet" href="./panel-piksel/icons.css">
 <!-- tylko gdy ekran ma listy kart z sortowaniem/filtrami lub sortowalne tabele -->
@@ -51,7 +56,7 @@ Import w HTML (fonty z Google Fonts mają polskie znaki):
 
 Uruchomienie przykładów: otwórz plik HTML w przeglądarce (bez serwera i bez budowania). Tryb ciemny: `<html data-theme="dark">` albo `data-theme="auto"` (wg ustawień systemu).
 
-**Granice rozszerzania:** nie edytuj `tokens.css` ani `components.css` w projekcie — style ekranu w osobnym bloku, tylko układ i dopasowania z użyciem `var(--…)`. Nowy element buduj z prymitywów (ramka `--border`, cień `--shadow-*`, promień 0, Archivo / pixel-font dla liczb) i opisz go jako kandydata do tego pliku. **Weryfikacja:** `check_screen.py` bez ERROR, `render_check.py` bez poziomego przewijania i bez martwych kontrolek, obejrzane zrzuty 1280 i 390 px.
+**Granice rozszerzania:** nie edytuj `tokens.css` ani `components.css` w projekcie — style ekranu w osobnym bloku, tylko układ i dopasowania z użyciem `var(--…)`. Nowy element buduj z prymitywów (ramka `--frame`, cień `--depth-*`, promień 0, Archivo / pixel-font dla liczb) i opisz go jako kandydata do tego pliku. **Weryfikacja:** `check_screen.py` bez ERROR, `render_check.py` bez poziomego przewijania i bez martwych kontrolek, obejrzane zrzuty 1280 i 390 px.
 
 ---
 
@@ -113,10 +118,28 @@ Uruchomienie przykładów: otwórz plik HTML w przeglądarce (bez serwera i bez 
 | Kod kraju | **testowy** | 1.11 | `.cc` | §6.11 | użycie na 2 ekranach, test z czytnikiem |
 | Wyszukiwarka z listą wyboru | **testowy** | 1.11 | `.search-main.has-select`, `.search-main .select` | §6.11 | użycie na 2 ekranach, test z czytnikiem |
 | Pionowa karta produktu | **testowy** | 1.11 | `.card-vertical`, `.card-art`, `.card-price` | §6.6 | użycie na 2 ekranach, test z czytnikiem |
+| Szkielet aplikacji z boczną nawigacją | **testowy** | 1.12 | `.app-shell`, `.app-nav`, `.app-nav-head`, `.app-main` · `ui-controls.js` | §6.25 | użycie na 2 ekranach, test z czytnikiem, test na telefonie |
+| Oś procesu (tylko do odczytu) | **testowy** | 1.12 | `.timeline`, `.timeline-date`, `.timeline-title`, `.timeline-desc` | §6.25 | użycie na 2 ekranach, test z czytnikiem |
+| Przycisk niszczący | **testowy** | 1.12 | `.btn-danger` | §6.1 | użycie na 2 ekranach, test z czytnikiem |
+| Usuwalny chip aktywnego filtra | **testowy** | 1.12 | `.chip-remove`, `.chip-clear` · `list-controls.js` | §6.3 | użycie na 2 ekranach, test z czytnikiem |
+| Spis sekcji strony | **testowy** | 1.12 | `.toc`, `.toc.is-sticky` · `ui-controls.js` | §6.25 | użycie na 2 ekranach, test z czytnikiem |
+| Karta wyboru (radio-karta) | **testowy** | 1.12 | `.choice-grid`, `.choice-card`, `.choice-title`, `.choice-desc` | §6.25 | użycie na 2 ekranach, test z czytnikiem |
+| Znacznik statusu | **testowy** | 1.12 | `.badge-status[data-status]` | §6.2 | użycie na 2 ekranach, test z czytnikiem |
+| Lista opisów z pustą wartością | **testowy** | 1.12 | `.desc`, `dd[data-empty]` | §6.25 | użycie na 2 ekranach, test z czytnikiem |
+| Wskaźnik liczbowy w wierszu | **testowy** | 1.12 | `.score`, `.score-value`, `.score-label` | §6.25 | użycie na 2 ekranach, test z czytnikiem |
+| Podgląd dokumentu | **testowy** | 1.12 | `.doc-preview`, `.doc-preview-head`, `.doc-preview-body` | §6.25 | użycie na 2 ekranach, test z czytnikiem |
+| Pinezki i legenda mapy | **testowy** | 1.12 | `.map`, `.map-canvas`, `.map-pin`, `.map-legend` | §6.25 | użycie na 2 ekranach, test z czytnikiem, decyzja o bibliotece mapy po stronie hosta |
+| Link „Przejdź do treści” | **testowy** | 1.12 | `.skip-link` | §8 | użycie na 2 ekranach, test z czytnikiem |
+| Lista wyboru z biblioteki (listbox) | **testowy** | 1.12 | `.select-trigger`, `.listbox`, `.option` | §6.14 | użycie na 2 ekranach, test z czytnikiem |
+| Świętowanie po sukcesie | **testowy** | 1.12 | `.celebrate`, `.celebrate-burst` · `ui-controls.js` | §4.5 | użycie na 2 ekranach, test z czytnikiem |
+| Okno i szuflada bez <dialog> (biblioteki headless) | **testowy** | 1.12 | `.modal`, `.drawer`, `.modal-backdrop` | §6.16 | użycie na 2 ekranach, test z czytnikiem |
+| Fonty lokalne | **testowy** | 1.12 | `fonts.css` | §3.1 | użycie na 2 ekranach, test z czytnikiem |
+| Warstwy kaskady, base.css, .pp-root, adapter Tailwind v4, destroy() | **testowy** | 1.12 | `@layer panel-piksel`, `base.css`, `.pp-root`, `tokens.tailwind-v4.css` | §9.4–9.5 | użycie na 2 ekranach, test z czytnikiem, test w aplikacji React z Tailwind v4 |
 | Sortowanie listy jako zakładki (role=tab) | **wycofywany** | 1.1 | — | — | → role=group + przyciski aria-pressed (§6.12) · wycofany w 1.6, usunięcie w 2.0 |
 | Callout błędu | **wycofywany** | 1.6 | — | — | → .notice.notice-error (§6.15) · wycofany w 1.7, usunięcie w 2.0 |
 | Rzadkość jako badge z kwadratem | **wycofywany** | — | — | — | → .tier-tag (§6.9) · wycofany w 1.6, usunięcie w 2.0 |
 | Nadpisana wysokość przycisku w stylach ekranu | **wycofywany** | — | — | — | → .btn-compact (§6.1) · wycofany w 1.6, usunięcie w 2.0 |
+| Stare nazwy tokenów --border, --shadow-sm/md/lg, --font-sans, --chart-1…4 | **wycofywany** | 1.0 | — | — | → --frame, --depth-sm/md/lg, --font-text, --chart-cat-1…4 (kolizje z Tailwind v4 i shadcn, §9.4) · wycofany w 1.12, usunięcie w 2.0 |
 <!-- /pp:registry -->
 
 ### 0.2 Checklista „gotowe” (testowy → stabilny)
@@ -177,6 +200,16 @@ Każda wersja: wpis w §12 (co, dlaczego, czy wymaga zmian w ekranach), `sync_sy
 
 Właściciel systemu: **Konrad Kosiorek** (konrad.kosiorek@gmail.com) — decyduje o statusach, wersjach, wycofaniach i kandydatach (od 2026-11-10).
 
+### 0.6a Migracja istniejących aplikacji — decyzje właściciela (2026-12-02)
+
+Odpowiedzi na pytania z raportu migracji aplikacji React (DoRoboty.ai, 2026-12-02):
+
+1. **Ilustracje nie-pikselowe** — dozwolone jako jedyny głośny element ekranu, w ramce `.panel` (2 px, tło `--paper`), z kolorami zbliżonymi do palety. Nowe ilustracje — najlepiej pikselowe (`.sprite`, pixel-art).
+2. **`.search-main` bez kolorowego cienia** nie liczy się jako głośny element; z cieniem `--focus-deco` — liczy się. Hero z ilustracją + wyszukiwarka: ilustracja jest głośnym elementem, wyszukiwarka dostaje cień `--depth-md` w kolorze ramki.
+3. **Zachowanie po stronie aplikacji jest oficjalnym trybem.** Lista z filtrami, sortowaniem i stronami w adresie URL (router, `useSearchParams`) nie używa `list-controls.js` — wygląd i ARIA są te same (§9.5 kontrakty stanów), stan trzyma aplikacja.
+4. **Komponenty `testowy` wolno używać w produkcie** (§0.1) — migracja nie czeka na `stabilny`. Szczegóły mogą się zmienić w wersji minor; zmiany są w historii (§12).
+5. **Tryb ciemny w migracji** — nie włączaj `data-theme="auto"` przy okazji migracji. Zostań przy jasnym; tryb ciemny to osobna decyzja produktu (status `testowy`, §11).
+
 ### 0.6 Wspierane przeglądarki i testy
 
 | Przeglądarka | Wersje | Uwagi |
@@ -192,6 +225,9 @@ Właściciel systemu: **Konrad Kosiorek** (konrad.kosiorek@gmail.com) — decydu
 python3 skills/panel-piksel-ui/scripts/sync_system.py --check          # kopie systemu zgodne ze źródłem
 python3 skills/panel-piksel-ui/scripts/check_screen.py ekran.html     # zasady, wycofywane wzorce
 python3 skills/panel-piksel-ui/scripts/render_check.py ekran.html     # 1280/390 px, fonty, martwe kontrolki
+python3 skills/panel-piksel-ui/scripts/render_check.py --url http://127.0.0.1:5173/#/oferty --wait "main h1"   # aplikacja SPA (v1.12)
+python3 skills/panel-piksel-ui/scripts/check_screen.py --url http://127.0.0.1:5173/#/oferty --json przed.json   # migracja: wynik bazowy
+python3 skills/panel-piksel-ui/scripts/check_screen.py --url http://127.0.0.1:5173/#/oferty --baseline przed.json  # tylko nowe i naprawione
 python3 skills/panel-piksel-ui/scripts/visual_regression.py tests/visual skills/panel-piksel-ui/examples/*.html
 ```
 
@@ -369,8 +405,10 @@ Kolor znaku: `--on-status-*`. Ostrzeżenie nie jest żółte, bo żółty (`--hi
 
 | Token | Rodzina | Zastosowanie | Licencja |
 |---|---|---|---|
-| `--font-sans` | **Archivo** (variable, 100–900) | Cały tekst do czytania, nagłówki, przyciski, formularze | OFL, Google Fonts |
-| `--font-pixel` | **Press Start 2P** (400) | Liczby, liczniki, kwoty, rangi, odliczanie, monogramy, etykiety ≤ 3 słów | OFL, Google Fonts |
+| `--font-text` | **Archivo** (400, 600, 700, 800, 900, kursywa 400) | Cały tekst do czytania, nagłówki, przyciski, formularze | SIL OFL 1.1 |
+| `--font-pixel` | **Press Start 2P** (400) | Liczby, liczniki, kwoty, rangi, odliczanie, monogramy, etykiety ≤ 3 słów | SIL OFL 1.1 |
+
+**Fonty lokalnie (v1.12, zalecane):** `assets/fonts.css` + `assets/fonts/*.woff2` (podzbiory `latin` i `latin-ext`, ok. 200 KB, licencje `fonts/OFL-*.txt`). Działa offline, z CSP `font-src 'self'` i bez przekazywania adresu IP użytkownika do Google (RODO). Czysty HTML: `<link rel="stylesheet" href="panel-piksel/fonts.css">` (kopiuj razem z `fonts/`); bundler: `import "./panel-piksel/fonts.css"`; alternatywa npm: `@fontsource/archivo` i `@fontsource/press-start-2p`. Google Fonts (niżej) zostaje jako opcja dla prototypów.
 
 Obie wersje z Google Fonts zawierają polskie znaki (subset `latin-ext`, sprawdzone renderowaniem „Zażółć gęślą jaźń”). Alternatywa pixel-fontu, gdy Press Start 2P jest za szeroki: **VT323**.
 
@@ -437,7 +475,7 @@ Siatka **4 px**: `--space-1 4` · `--space-2 8` · `--space-3 12` · `--space-4 
 
 | Token | Wartość | Użycie |
 |---|---|---|
-| `--border` | `2px solid var(--ink)` | Wszystkie kontenery i kontrolki |
+| `--frame` | `2px solid var(--ink)` | Wszystkie kontenery i kontrolki |
 | promień | `0` | Panele, karty, pola, badge |
 | `--notch` | `clip-path` ze schodkiem 2 px | Przyciski, chipy (małe kontrolki) |
 
@@ -445,9 +483,9 @@ Siatka **4 px**: `--space-1 4` · `--space-2 8` · `--space-3 12` · `--space-4 
 
 | Token | Wartość | Użycie |
 |---|---|---|
-| `--shadow-sm` | `2px 2px 0 var(--ink)` | Badge, pola tekstowe |
-| `--shadow-md` | `4px 4px 0 var(--ink)` | Karty, panel filtrów |
-| `--shadow-lg` | `6px 6px 0 var(--ink)` | Panele list, formularze, podium |
+| `--depth-sm` | `2px 2px 0 var(--ink)` | Badge, pola tekstowe |
+| `--depth-md` | `4px 4px 0 var(--ink)` | Karty, panel filtrów |
+| `--depth-lg` | `6px 6px 0 var(--ink)` | Panele list, formularze, podium |
 | wariant wyróżniony | `6px 6px 0 var(--featured)` | Jeden panel na ekran |
 | krawędź klawisza | `inset 0 -4px 0 <edge>` (hover: −6px) | Przyciski |
 
@@ -464,6 +502,7 @@ Wiersze list, chipy i liczniki **nie mają** cienia.
 
 - Przejścia tylko `transform`, `box-shadow`, `opacity`; bez easingu sprężynowego.
 - Brak animacji wejścia, paralaksy, tickerów w produkcie (ticker z Bored.com świadomie odrzucony).
+- **Świętowanie po sukcesie (v1.12)** — jedyna dozwolona animacja „ozdobna”: krótki pikselowy wybuch kwadratów (`ppCelebrate(element)`, 720 ms, `--ease-steps`) po ważnym sukcesie użytkownika (wysłana aplikacja, ukończony formularz). Liczy się jako głośny element ekranu, nie zastępuje komunikatu (zawsze `ppToast` / `.notice-success` z tekstem), a przy `prefers-reduced-motion` nie animuje się wcale. Bez konfetti z bibliotek i bez dźwięku.
 - `@media (prefers-reduced-motion: reduce)` → wszystkie tokeny ruchu = 0 ms, animacje szkieletu i ładowania wyłączone.
 
 ### 4.6 Warstwy i punkty przełamania (v1.7)
@@ -484,14 +523,14 @@ Okno i szuflada to natywny `<dialog>` (warstwa top layer, z-index ich nie dotycz
 ## 5. Grafika i ikonografia
 
 - **Ikony (v1.7)** — zestaw w `assets/icons.css`, katalog: `examples/ikony.html`. Siatka **12×12**, rysowane piksel po pikselu w duchu ikon z gier 8/16-bit, rozmiary tylko całkowite: 12 / **24 (domyślnie)** / 36 / 48 px.
-  - **Ikony interfejsu** `<span class="icon i-search" aria-hidden="true"></span>` — jeden kolor = `currentColor` (działają w jasnym, ciemnym i wysokim kontraście). 39 ikon: search, close, menu, more, filter, sort, chevron-left/right/up/down, plus, minus, check, edit, trash, upload, download, external, eye, lock, list, grid, home, user, mail, bell, pin, calendar, hourglass, cart, heart-outline, heart, star, coin, trophy, info, success, warning, error.
-  - **Kolorowe wersje ikon interfejsu** `<span class="sprite s-search" aria-hidden="true"></span>` — 35 ikon (wszystkie poza sercem, gwiazdą, monetą i pucharem, które mają ręcznie rysowane przedmioty) w kolorze znaczenia z twardym cieniem 1 px w prawo-dół, jak w menu gier 16-bit: niebieski — informacja, nawigacja, konto; zielony — dodanie, sukces, wgrywanie, koszyk; czerwony — usunięcie, błąd, lokalizacja; pomarańczowy — edycja, ostrzeżenie; fioletowy — filtry, sortowanie; złoty — czas, powiadomienia; śliwkowy — start, kalendarz; łupkowy — menu, strzałki, widoki, blokada. W trybie ciemnym kolor jaśnieje. Do akcentów (nagłówki kategorii, puste stany, listy cech) — w przyciskach i polach zostają ikony interfejsu, bo tam kolor znaczy stan.
+  - **Ikony interfejsu** `<span class="icon i-search" aria-hidden="true"></span>` — jeden kolor = `currentColor` (działają w jasnym, ciemnym i wysokim kontraście). 52 ikony: search, close, menu, more, filter, sort, chevron-left/right/up/down, plus, minus, check, edit, trash, upload, download, external, eye, lock, list, grid, home, user, mail, bell, pin, calendar, hourglass, cart, heart-outline, heart, star, coin, trophy, info, success, warning, error; **v1.12:** bookmark (zapisz na później — `heart` znaczy „ulubione”), briefcase (oferty), users (kandydaci, zespół), building (firma), settings, dashboard (przegląd), logout (wyloguj / zmień osobę), file (dokument, aplikacja), monitor (praca zdalna), arrow-right (przejdź — akcja; `chevron-right` to nawigacja), refresh (odśwież, ponów), map (widok mapy), bot (asystent, znak marki).
+  - **Kolorowe wersje ikon interfejsu** `<span class="sprite s-search" aria-hidden="true"></span>` — 48 ikon (wszystkie poza sercem, gwiazdą, monetą i pucharem, które mają ręcznie rysowane przedmioty) w kolorze znaczenia z twardym cieniem 1 px w prawo-dół, jak w menu gier 16-bit: niebieski — informacja, nawigacja, konto; zielony — dodanie, sukces, wgrywanie, koszyk; czerwony — usunięcie, błąd, lokalizacja; pomarańczowy — edycja, ostrzeżenie; fioletowy — filtry, sortowanie; złoty — czas, powiadomienia; śliwkowy — start, kalendarz; łupkowy — menu, strzałki, widoki, blokada. W trybie ciemnym kolor jaśnieje. Do akcentów (nagłówki kategorii, puste stany, listy cech) — w przyciskach i polach zostają ikony interfejsu, bo tam kolor znaczy stan.
   - **Przedmioty z gier** `<span class="sprite s-coin" aria-hidden="true"></span>` — kolorowe, z palety SNES/NES, obrys jaśnieje w trybie ciemnym. 12 przedmiotów: coin (kwota, cena), heart (zapisane), star (polecane), gem (pakiet), trophy (ranking), potion, sword, shield (weryfikacja), chest (nagroda), key (dostęp), scroll (CV, dokument), flag (cel, punkt kontrolny). Tylko jako akcent obok tekstu — nigdy jedyny nośnik znaczenia.
   - Ikona obok tekstu: `aria-hidden="true"`. Przycisk z samą ikoną: `.icon-btn` 36 px + `aria-label`.
   - Nie kopiujemy grafik z konkretnych gier (postaci, przedmiotów znaków towarowych) — tylko ogólne motywy.
-  - Nowa ikona: dopisz rysunek ASCII w `scripts/build_icons.py` (i kolor w `TINT`) i uruchom skrypt — powstaną wersja w kolorze tekstu, wersja kolorowa i strona `examples/ikony.html`.
+  - Nowa ikona: zgłoś ją jako kandydata (§0.5) — do czasu decyzji użyj najbliższej istniejącej albo samej etykiety. Po decyzji właściciel systemu dopisuje rysunek ASCII w `scripts/build_icons.py` (i kolor w `TINT`) i uruchamia skrypt — powstają wersja w kolorze tekstu, wersja kolorowa i strona `examples/ikony.html`.
 - **Monogram / awatar**: kwadrat z kolorem `--avatar-n`, 1–2 litery w Press Start 2P, biały tekst. Rozmiary: 20 px (wiersz), 56 px z ramką 2 px (karta, podium). Polskie znaki dozwolone (np. „ŁŻ”).
-- **Ilustracje**: pixel-art tylko w hero, pustych stanach, onboardingu i 404. Wyłącznie paleta SNES.
+- **Ilustracje**: pixel-art tylko w hero, pustych stanach, onboardingu i 404. Wyłącznie paleta SNES. **Ilustracja nie-pikselowa (v1.12, decyzja 2026-12-02)** — dozwolona przy migracji jako jedyny głośny element ekranu, w ramce `.panel` (2 px, tło `--paper`), kolory zbliżone do palety; nowe ilustracje najlepiej pikselowe.
 - **Separator „dither”**: pas szachownicy 8 px pod pełnym pasem 8 px, kolor `--action`; tylko między dużymi sekcjami strony.
 - **Punktor**: kwadrat 6 px w `--action` zamiast kropki.
 - **Tło strony**: opcjonalnie kropki `--paper-dots` 1.5 px co 16 px.
@@ -546,6 +585,8 @@ Każdy komponent: anatomia → warianty → stany → zasady. Pełny CSS w §9, 
 
 **Zasady:** jeden przycisk główny na sekcję; etykieta = czasownik („Aplikuj”, „Pokaż 42 oferty”); przy `aria-disabled` obsługa kliknięcia w JS musi być zablokowana; nie używać żółtego jako tła przycisku.
 
+**Przycisk niszczący (v1.12):** `.btn.btn-danger` — tło `--danger`, tekst `--on-status-error`, te same wymiary, stany i fokus co `.btn`. Tylko w oknie potwierdzenia (obok „Anuluj” jako `.btn-secondary`) albo jako druga akcja sekcji; etykieta mówi, co zniknie („Usuń dane”, „Wycofaj aplikację”), a okno — czy da się to cofnąć. W menu akcji nadal `.menu-list .is-danger`.
+
 ### 6.2 Badge
 
 Prostokąt z ramką 2 px i cieniem 2 px, etykieta `label` (12/700, wersaliki).
@@ -562,6 +603,8 @@ Prostokąt z ramką 2 px i cieniem 2 px, etykieta `label` (12/700, wersaliki).
 <span class="badge badge-seg"><span>Zdalnie</span><span>100%</span></span>
 ```
 
+**Znacznik statusu (v1.12):** `<span class="badge badge-status" data-status="info|success|warning|error|neutral"><span class="icon icon-sm i-…" aria-hidden="true"></span>Opublikowana</span>` — lewa krawędź 6 px i ikona w kolorze `--status-*`, tekst w `--ink`, bez wersalików. Ikona i tekst obowiązkowe (kolor nie jest jedynym nośnikiem znaczenia). Do etapów aplikacji, statusów ofert i zamówień; „Nowa” zostaje `.badge-new`.
+
 ### 6.3 Chip / tag
 
 Tło `--chip`, schodkowy narożnik, Archivo 13/600, **bez cienia i ramki** (w listach jest ich wiele). Nadmiar → licznik `.chip-more` „+N” (kwadrat 32 px z ramką, `--chip-more`). Maks. 4 chipy + „+N” na karcie.
@@ -569,6 +612,8 @@ Tło `--chip`, schodkowy narożnik, Archivo 13/600, **bez cienia i ramki** (w li
 ```html
 <div class="chips"><span class="chip">React</span><span class="chip">B2B</span><span class="chip-more">+3</span></div>
 ```
+
+**Usuwalny chip filtra (v1.12):** `<button class="chip chip-remove" type="button" aria-label="Usuń filtr: Zdalnie">Zdalnie<span class="icon icon-sm i-close" aria-hidden="true"></span></button>` — najechanie: tło `--ink`; fokus pierścieniem; bez znaku „×” w tekście (czytnik czyta „razy”). Obok `button.chip-clear` „Wyczyść filtry” jako link tekstowy. `list-controls.js` tworzy takie chipy sam w `[data-active-for]`.
 
 ### 6.4 Licznik
 
@@ -721,7 +766,7 @@ Karta z ramką 2 px, cieniem 2 px i **lewą krawędzią 10 px** w kolorze tieru.
 | Wyszukiwarka z listą wyboru (v1.11) | `.search-main.has-select` + `.select > select` | jedna lista (miasto, kategoria) między polem a przyciskiem, oddzielona lewą ramką 2 px, bez własnego cienia; przycisk z tekstem („Szukaj”); < 600 px pole na całą szerokość, lista i przycisk w drugim rzędzie. Więcej niż jedna lista → filtry idą do `.panel-filters` |
 | Okruszki | `.breadcrumbs` | Archivo 14, separator „/”, link `--link` |
 | Nagłówek treści | `.page-head` | `h1` 24/900 + opis `--ink-2`; po prawej akcje lub zakładki |
-| Zakładki / przełącznik | `.tabs` | segmenty w ramce 2 px z cieniem 2 px, wysokość 36 px; wybrany = `--ink` + `--on-ink`. **Dwie semantyki (v1.6):** przełączanie paneli treści (okres rankingu, statusy) → `role="tablist"` + `role="tab"` + `aria-selected`; **sortowanie listy** → `role="group"` + `aria-label="Sortuj …"` + przyciski `aria-pressed` |
+| Zakładki / przełącznik | `.tabs` | segmenty w ramce 2 px z cieniem 2 px, wysokość 36 px; wybrany = `--ink` + `--on-ink`. **Dwie semantyki (v1.6):** przełączanie paneli treści (okres rankingu, statusy) → `role="tablist"` + `role="tab"` + `aria-selected`; **sortowanie listy** → `role="group"` + `aria-label="Sortuj …"` + przyciski `aria-pressed`; **przełącznik widoku zmieniający adres (v1.12)** → `<nav class="tabs" aria-label="Widok">` z linkami `aria-current="page"` (np. Lista / Mapa) |
 | Tabela danych | `.table-wrap` + `.table` | ramka 2 px, cień 6 px; nagłówek na `--paper` (12/800 wersaliki, przyklejony), wiersze 44 px oddzielone linią 2 px `--paper`; liczby `.num` w Press Start 2P 10 px, do prawej; nazwa `.name` 600; na wąskim ekranie przewija się w ramce |
 | Sortowanie kolumny | `.sort` / `.sorted` | **`<button class="sort">` tylko wtedy, gdy sortowanie działa** i **dla każdej kolumny z danymi** (poza „#”, „Akcje”); kliknąć można całą komórkę nagłówka; puste wartości zawsze na końcu; wartości porządkowe przez `data-sort-value` + `data-sort-first` (`table-sort.js` dla wierszy w DOM albo własny kod na danych). Kolejność stała (np. ranking po wyniku) → `<span class="sorted">` bez wyglądu przycisku. Kierunek zawsze w `aria-sort` na `<th>`; system rysuje ▲/▼, ◆ = kolumna sortowalna nieaktywna |
 | Kod kraju (v1.11) | `.cc` | kwadrat min. 28 × 20 px, ramka 2 px, tło `--paper`, kod ISO 3166-1 alfa-2 w pixel-foncie 7 px; **zawsze z pełną nazwą kraju obok**, sam kod `aria-hidden="true"`; zamiast flag-emoji (na Windows wyświetlają się jako litery i łamią paletę) |
@@ -780,6 +825,8 @@ Reguły: stan nie zmienia rozmiaru; kolor nigdy nie jest jedynym sygnałem (ikon
 
 ### 6.14 Formularze — pozostałe pola (v1.7)
 
+**Lista wyboru z biblioteki (v1.12)** — gdy host używa Base UI / Radix / Headless UI / React Aria zamiast natywnego `<select>`: wyzwalacz `<div class="select"><button class="select-trigger" aria-haspopup="listbox">` (wygląd pola, strzałka z `.select`), popup `ul.listbox[role=listbox]` (ramka 2 px, cień 4 px), opcje `li.option[role=option]`: wybrana ✓ przy `aria-selected="true"` / `[data-selected]` / `[data-state="checked"]`, podświetlona (`[data-highlighted]`, `.is-active`, `:hover`) = tło `--ink`, zablokowana `aria-disabled` / `[data-disabled]`. Pozycjonowanie popupu zostaje po stronie biblioteki.
+
 | Pole | Klasa / atrybuty | Specyfikacja |
 |---|---|---|
 | Lista wyboru | `.field > .select > select` | jak pole tekstowe, wysokość 40 px, pikselowa strzałka `i-chevron-down` po prawej |
@@ -803,6 +850,8 @@ Reguły: stan nie zmienia rozmiaru; kolor nigdy nie jest jedynym sygnałem (ikon
 Anatomia: kafelek 28 px w kolorze statusu z ikoną 24 px → tytuł 15/800 → zdanie `--ink-2` → akcje. Lewa krawędź 10 px w kolorze statusu. `.callout-danger` z v1.6 zostaje dla krótkich ostrzeżeń w treści; nowe ekrany używają `.notice-error`.
 
 ### 6.16 Nakładki (v1.7)
+
+**Bez `<dialog>` (v1.12)** — `.modal` i `.drawer` działają na dowolnym elemencie (np. `div[role=dialog]` z biblioteki headless): `.modal:not(dialog)` jest wyśrodkowany i ma `z-index: var(--z-modal)`, `.drawer:not(dialog)` przyklejony do prawej krawędzi; tło biblioteki dostaje klasę `.modal-backdrop`. Natywny `<dialog>` + `ui-controls.js` nadal jest wzorcem dla czystego HTML.
 
 | Element | Kod | Zasady |
 |---|---|---|
@@ -869,10 +918,10 @@ Dane: `<script type="application/json">{"labels":[…],"values":[…],"unit":"wy
 | Token | Jasny | Ciemny | Użycie |
 |---|---|---|---|
 | `--chart-single` | `#2D5280` | `#A3CCD9` | jedna seria (słupki, linia, ranking, minilinia) — łupkowy, kontrast 8:1 |
-| `--chart-1` | `#B36159` terakota | ten sam | pierwsza kategoria (segments) |
-| `--chart-2` | `#1BA683` morski | ten sam | druga |
-| `--chart-3` | `#A6216E` malinowy | ten sam | trzecia |
-| `--chart-4` | `#119955` zielony | ten sam | czwarta |
+| `--chart-cat-1` | `#B36159` terakota | ten sam | pierwsza kategoria (segments) |
+| `--chart-cat-2` | `#1BA683` morski | ten sam | druga |
+| `--chart-cat-3` | `#A6216E` malinowy | ten sam | trzecia |
+| `--chart-cat-4` | `#119955` zielony | ten sam | czwarta |
 | `--chart-grid` | `#E6E2CC` | `#2D5280` | linie siatki 1 px |
 
 Zasady: słupki ≤ 24 px, proste narożniki (wyjątek od ogólnej metody wykresów z zaokrąglonym końcem — w systemie nie ma promieni), odstęp 2 px między segmentami, linia 2 px, znacznik 8 px z obwódką w kolorze tła; podpisy tylko przy maksimum i ostatniej wartości, reszta w dymku i w tabeli („Pokaż dane w tabeli” generowana automatycznie); tekst nigdy w kolorze serii; jedna oś Y — dwie miary to dwa wykresy; kolory w stałej kolejności, kolor należy do kategorii, nie do miejsca w rankingu; statusy (§2.7) nie są kolorami serii; więcej niż 4 części → „Inne”. SVG ma `role="img"` i `aria-label` ze streszczeniem (maksimum, ostatnia wartość). Kolory kategorii nie są kolorami pakietów (NES) ani statusów (§2.7) — różnica min. ΔE 10 (decyzja 2026-11-10; wcześniej fiolet/złoto/niebieski mylił się z pakietami Epicki/Legendarny/Rzadki). To jedyna czwórka z palety SNES, która przechodzi wszystkie testy w obu trybach; morski i zielony stoją na pozycjach 2 i 4, a legenda zawsze podaje nazwę.
@@ -888,6 +937,22 @@ Saldo użytkownika (monety, punkty, kredyty) w nagłówku nie jest osobnym kompo
 ```html
 <p class="badge badge-seg"><span style="display:inline-flex;align-items:center;gap:6px"><span class="sprite sprite-sm s-coin" aria-hidden="true"></span>Twoje monety</span><span aria-live="polite" style="font:10px/1 var(--font-pixel)">1 250</span></p>
 ```
+
+### 6.25 Panele aplikacji (v1.12)
+
+Elementy z migracji aplikacji React (raport 2026-12-02, decyzja właściciela 2026-12-02). Przykłady: `examples/komponenty.html#aplikacja`.
+
+| Element | Klasa | Specyfikacja |
+|---|---|---|
+| Szkielet aplikacji | `.app-shell` > `aside.app-nav` + `main.app-main` | boczna nawigacja 248 px na `--surface` z prawą ramką 2 px; nagłówek `.app-nav-head` (awatar + imię + rola); linki 40 px z ikoną, bieżący `aria-current="page"` = tło `--ink`, tekst `--on-ink` (jak `.tabs`); separator `hr.nav-sep`. Poniżej 900 px pasek u góry, menu zwijane przez `.nav-toggle` + `nav[data-collapsible]` (`ui-controls.js`) |
+| Oś procesu | `ol.timeline` | tylko do odczytu (postęp kreatora to `.steps-progress`); kwadrat 12 px: pełny `--ink` = zakończony (`.is-done`), żółty z obwódką = bieżący (`aria-current="step"`), pusty = przyszły, `--status-error` = przerwany (`.is-stopped` — zawsze z tekstem, np. „Odrzucona”); data `.timeline-date` w pixel-foncie 10 px, tytuł 800 15 px, opis 14 px |
+| Spis sekcji | `nav.toc[data-toc]` | linki do kotwic z lewą krawędzią 2 px; aktywna sekcja `aria-current="true"` (ustawia `ui-controls.js` przy przewijaniu); `.is-sticky` przykleja w kolumnie bocznej; poniżej 900 px poziomy pasek w ramce, przewijany w sobie |
+| Karta wyboru | `.choice-grid` + `label.choice-card` z `input[type=radio]` | wybrana: ramka i wewnętrzny obrys `--action`, cień `--depth-md`, znacznik ✓ w rogu (nie tylko kolor); fokus pierścieniem na karcie; zablokowana — przygaszona. Stan także przez `.is-selected` / `[data-checked]` |
+| Lista opisów | `dl.desc > div > dt + dd` | dt 800 14 px `--ink-2`, dd 16 px; wiersze oddzielone linią 2 px `--paper`; pusta wartość `dd[data-empty]` kursywą w `--ink-3` z tekstem („nie podano”), nigdy pusta komórka; < 600 px jedna kolumna |
+| Wskaźnik liczbowy | `.score` > `.score-value` + `.score-label` | liczba w pixel-foncie 14 px w ramce 2 px + etykieta Archivo 12 px (np. „87 / na 100”); bez kolorów NES i bez pasków — wartość to tekst |
+| Podgląd dokumentu | `figure.doc-preview` | nagłówek na `--paper` (ikona `i-file`, nazwa z wielokropkiem, rozmiar w pixel-foncie, `.icon-btn` pobierania) + treść przewijana w ramce (`tabindex="0"`, `role="region"`, `aria-label`) maks. 480 px |
+| Mapa | `.map` > `.map-canvas` + `button.map-pin` + `.panel.map-legend` | samą mapę dostarcza biblioteka hosta; system daje pinezki: kwadrat 32 px z liczbą w pixel-foncie, ramka i cień 2 px, wybrana `aria-pressed="true"` = tło `--ink`; każda pinezka z `aria-label` („Kraków: 12 ofert”); lista wyników zawsze dostępna obok (mapa nie jest jedyną drogą do ofert) |
+| Ekran awarii | przepis w `screen-recipes.md` | `.empty` + `.notice-error` z akcjami „Odśwież”, „Wróć na start”, „Pobierz kopię danych” |
 
 ### 6.22 Macierz stanów (v1.8)
 
@@ -949,6 +1014,7 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
 - `prefers-reduced-motion` wyłącza przejścia.
 - Liczby w Press Start 2P: zawsze prawdziwy tekst (nie obraz), możliwy do skopiowania i odczytania.
 - **Tryb wysokiego kontrastu (Windows, `forced-colors`, v1.7)**: przeglądarka usuwa wtedy cienie i tła, a nasze przyciski rysują ramkę cieniem — dlatego `components.css` dodaje w tym trybie prawdziwe ramki `ButtonText`, zaznaczenia (`aria-pressed`, `aria-selected`, bieżąca strona, checkbox, radio, przełącznik) w kolorze `Highlight`, fokus `Highlight`, a ikony biorą kolor tekstu. Do sprawdzenia na prawdziwym Windowsie (emulacja w Chrome włącza tylko zapytanie `@media`).
+- **Link „Przejdź do treści” (v1.12)**: pierwszy element `<body>` — `<a class="skip-link" href="#tresc">Przejdź do treści</a>`, ukryty do fokusu, potem widoczny jak `.btn-secondary` w lewym górnym rogu (`--z-tooltip`); cel `<main id="tresc" tabindex="-1">`. Nie `.sr-only` — niewidoczny link przy fokusie myli osoby z klawiaturą.
 - Nakładki: okno i szuflada na natywnym `<dialog>`; podpowiedzi zamykane Esc (WCAG 1.4.13); powiadomienia o błędach ogłaszane `role="alert"`, potwierdzenia przez `aria-live="polite"`; błędy i ostrzeżenia nie znikają same.
 
 ---
@@ -958,8 +1024,13 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
 ### 9.1 `tokens.css`
 
 ```css
-/* Panel & Piksel — tokens v1.10 (z design.md §9.1)
- * Tryb ciemny: <html data-theme="dark"> (opt-in). Automatycznie wg systemu: <html data-theme="auto">. */
+/* Panel & Piksel — tokens v1.12 (z design.md §9.1)
+ * Tryb ciemny: <html data-theme="dark"> (opt-in). Automatycznie wg systemu: <html data-theme="auto">.
+ * Warstwy kaskady (v1.12): aliasy starych nazw < base.css < components.css. W projekcie z Tailwind v4 zadeklaruj
+ * kolejność NA POCZĄTKU głównego CSS (design.md §9.4):
+ *   @layer panel-piksel-legacy, theme, base, panel-piksel-base, panel-piksel, components, utilities;
+ * Nazwy tokenów nie kolidują z Tailwind v4 ani shadcn (v1.12: --frame, --depth-*, --font-text, --chart-cat-*). */
+@layer panel-piksel-legacy, panel-piksel-base, panel-piksel;
 :root {
   /* kolor — SNES (Jehkoba32) */
   --paper: #F0EDD8;
@@ -995,7 +1066,7 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
   --status-error: var(--danger); --on-status-error: #FFFFFF; /* 4.9:1 */
   /* v1.10: wykresy — kategorie w stałej kolejności (bez kolorów pakietów i statusów); ten sam zestaw w obu trybach,
      sprawdzony validate_palette.js (CVD, kontrast, jasność) na #FFFFFF i #1C284D. Jedna seria: --chart-single. */
-  --chart-1: #B36159; --chart-2: #1BA683; --chart-3: #A6216E; --chart-4: #119955;
+  --chart-cat-1: #B36159; --chart-cat-2: #1BA683; --chart-cat-3: #A6216E; --chart-cat-4: #119955;
   --chart-single: #2D5280;
   --chart-grid: #E6E2CC; --chart-axis: var(--ink-3);
   /* v1.7: warstwy */
@@ -1024,7 +1095,7 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
   --tier-common: #7C7C7C;
 
   /* typografia */
-  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-text: "Archivo", system-ui, sans-serif;
   --font-pixel: "Press Start 2P", ui-monospace, monospace;
 
   /* odstępy */
@@ -1032,10 +1103,10 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
   --space-6: 24px; --space-8: 32px; --space-12: 48px;
 
   /* kształt i głębia */
-  --border: 2px solid var(--line);
-  --shadow-sm: 2px 2px 0 var(--shadow-color);
-  --shadow-md: 4px 4px 0 var(--shadow-color);
-  --shadow-lg: 6px 6px 0 var(--shadow-color);
+  --frame: 2px solid var(--line);
+  --depth-sm: 2px 2px 0 var(--shadow-color);
+  --depth-md: 4px 4px 0 var(--shadow-color);
+  --depth-lg: 6px 6px 0 var(--shadow-color);
   --notch: polygon(0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px,
                    100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%,
                    2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px));
@@ -1047,7 +1118,7 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
 @media (prefers-reduced-motion: reduce) { :root { --motion: 0ms; --motion-fast: 0ms; --motion-base: 0ms; --motion-slow: 0ms; } }
 
 /* ---------- tryb ciemny (v1.6) — te same komponenty, inne tokeny ----------
-   Tokeny złożone (--border, --shadow-*) są powtórzone, bo custom properties liczą się tam, gdzie je zadeklarowano. */
+   Tokeny złożone (--frame, --depth-*) są powtórzone, bo custom properties liczą się tam, gdzie je zadeklarowano. */
 [data-theme="dark"] {
   --paper: #00021C; --paper-dots: rgba(217, 76, 135, .18);
   --surface: #1C284D;
@@ -1063,8 +1134,8 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
   --status-error: #F27961; --on-status-error: #00021C;
   --chart-single: #A3CCD9; --chart-grid: #2D5280;
   --tier-legendary: #F8B800; --tier-epic: #9878F8; --tier-rare: #3CBCFC; --tier-common: #BCBCBC;
-  --border: 2px solid var(--line);
-  --shadow-sm: 2px 2px 0 var(--shadow-color); --shadow-md: 4px 4px 0 var(--shadow-color); --shadow-lg: 6px 6px 0 var(--shadow-color);
+  --frame: 2px solid var(--line);
+  --depth-sm: 2px 2px 0 var(--shadow-color); --depth-md: 4px 4px 0 var(--shadow-color); --depth-lg: 6px 6px 0 var(--shadow-color);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -1083,9 +1154,22 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
     --status-error: #F27961; --on-status-error: #00021C;
     --chart-single: #A3CCD9; --chart-grid: #2D5280;
     --tier-legendary: #F8B800; --tier-epic: #9878F8; --tier-rare: #3CBCFC; --tier-common: #BCBCBC;
-    --border: 2px solid var(--line);
-    --shadow-sm: 2px 2px 0 var(--shadow-color); --shadow-md: 4px 4px 0 var(--shadow-color); --shadow-lg: 6px 6px 0 var(--shadow-color);
+    --frame: 2px solid var(--line);
+    --depth-sm: 2px 2px 0 var(--shadow-color); --depth-md: 4px 4px 0 var(--shadow-color); --depth-lg: 6px 6px 0 var(--shadow-color);
     color-scheme: dark;
+  }
+}
+
+/* ---------- v1.12: stare nazwy jako aliasy (wycofywane, usunięcie w 2.0) ----------
+   W warstwie o najniższym priorytecie: jeśli host (Tailwind v4, shadcn) definiuje --border, --shadow-*, --font-sans
+   albo --chart-1…5 po swojemu, jego wartości wygrywają, a komponenty systemu i tak używają nowych nazw.
+   Selektor [data-theme] — alias liczy się w każdym miejscu, gdzie zmienia się motyw. */
+@layer panel-piksel-legacy {
+  :root, [data-theme] {
+    --border: var(--frame);
+    --shadow-sm: var(--depth-sm); --shadow-md: var(--depth-md); --shadow-lg: var(--depth-lg);
+    --font-sans: var(--font-text);
+    --chart-1: var(--chart-cat-1); --chart-2: var(--chart-cat-2); --chart-3: var(--chart-cat-3); --chart-4: var(--chart-cat-4);
   }
 }
 ```
@@ -1093,9 +1177,15 @@ Każdy interaktywny komponent ma komplet stanów albo świadome „nie dotyczy�
 ### 9.2 `components.css`
 
 ```css
-/* Panel & Piksel — components v1.11 (z design.md §9.2) */
-/* ---------- baza ---------- */
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/24px var(--font-sans); }
+/* Panel & Piksel — components v1.12 (z design.md §9.2)
+ * Cały plik jest w warstwie kaskady @layer panel-piksel: klasy narzędziowe hosta (Tailwind utilities) i style ekranu
+ * spoza warstw wygrywają bez !important. Globalne style elementów (body, fieldset, legend) są w base.css —
+ * przy stopniowej migracji pomiń base.css i dodaj class="pp-root" do migrowanego kontenera. */
+@layer panel-piksel {
+/* ---------- baza (zakres .pp-root — bez wpływu na resztę strony hosta) ---------- */
+.pp-root { background: var(--paper); color: var(--ink); font: 400 16px/24px var(--font-text); }
+.pp-root fieldset { margin: 14px 0 0; padding: 10px 0 0; border: 0; border-top: 2px solid var(--line-soft); }
+.pp-root legend { padding: 0; font: 800 14px var(--font-text); }
 .bg-dots { background-image: radial-gradient(var(--paper-dots) 1.5px, transparent 1.6px); background-size: 16px 16px; }
 [hidden] { display: none !important; } /* klasy z display:flex/grid nie mogą nadpisać hidden */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
@@ -1104,7 +1194,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/24
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   box-sizing: border-box; height: var(--btn-h); padding: 0 18px 4px;
-  font: 700 15px/1 var(--font-sans); white-space: nowrap; vertical-align: middle;
+  font: 700 15px/1 var(--font-text); white-space: nowrap; vertical-align: middle;
   border: 0; cursor: pointer; clip-path: var(--notch); text-decoration: none;
   transition: transform var(--motion), box-shadow var(--motion);
 }
@@ -1123,12 +1213,12 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/24
   box-shadow: inset 0 0 0 2px var(--line), inset 0 0 0 5px var(--focus), inset 0 0 0 7px var(--surface) !important;
 }
 
-.btn:disabled, .btn[aria-disabled="true"],
+.btn:disabled, .btn[aria-disabled="true"], .btn[data-disabled],
 .btn[aria-disabled="true"]:active {
   background: var(--disabled-bg); color: var(--disabled-ink); cursor: not-allowed;
   padding: 0 18px; transform: none; box-shadow: inset 0 0 0 2px var(--disabled-line);
 }
-.btn-reason { margin: 8px 0 0; font: 600 13px var(--font-sans); color: var(--ink-2); }
+.btn-reason { margin: 8px 0 0; font: 600 13px var(--font-text); color: var(--ink-2); }
 
 /* pikselowa kłódka 8×9, piksel 2 px */
 .lock { position: relative; display: inline-block; flex: none; width: 16px; height: 18px; }
@@ -1145,7 +1235,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/24
 }
 
 /* ---------- badge, chip, licznik ---------- */
-.badge { display: inline-flex; align-items: center; padding: 5px 8px; font: 700 12px/1 var(--font-sans); letter-spacing: .3px; text-transform: uppercase; background: var(--surface); border: var(--border); box-shadow: var(--shadow-sm); }
+.badge { display: inline-flex; align-items: center; padding: 5px 8px; font: 700 12px/1 var(--font-text); letter-spacing: .3px; text-transform: uppercase; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); }
 .badge-new { background: var(--highlight); color: var(--on-light); }
 .badge-sm { font-size: 10px; padding: 3px 6px; box-shadow: none; }
 .badge-seg { padding: 0; }
@@ -1153,69 +1243,69 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/24
 .badge-seg > span + span { background: var(--ink); color: var(--on-ink); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { display: inline-block; padding: 6px 8px; font: 600 13px/1 var(--font-sans); color: var(--ink); background: var(--chip); clip-path: var(--notch); }
-.chip-more { display: inline-grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box; font: 700 12px var(--font-sans); color: var(--on-light); background: var(--chip-more); border: var(--border); }
+.chip { display: inline-block; padding: 6px 8px; font: 600 13px/1 var(--font-text); color: var(--ink); background: var(--chip); clip-path: var(--notch); }
+.chip-more { display: inline-grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box; font: 700 12px var(--font-text); color: var(--on-light); background: var(--chip-more); border: var(--frame); }
 
 .count { display: inline-block; padding: 7px 6px 6px; font: 10px/1 var(--font-pixel); letter-spacing: 1px; background: var(--ink); color: var(--on-ink); }
 
 /* ---------- awatar / monogram ---------- */
 .avatar { display: inline-grid; place-items: center; flex: none; width: 20px; height: 20px; font: 7px/1 var(--font-pixel); color: #fff; background: var(--av, var(--avatar-1)); }
-.avatar-xl { width: 56px; height: 56px; font-size: 14px; border: var(--border); box-sizing: border-box; }
+.avatar-xl { width: 56px; height: 56px; font-size: 14px; border: var(--frame); box-sizing: border-box; }
 
 /* ---------- panel listy ---------- */
-.panel { min-width: 0; padding: 16px 16px 20px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-lg); }
+.panel { min-width: 0; padding: 16px 16px 20px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-lg); }
 .panel.is-featured { box-shadow: 6px 6px 0 var(--featured); }
 .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.panel-head h2 { margin: 0; font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; }
+.panel-head h2 { margin: 0; font: 900 18px/28px var(--font-text); letter-spacing: -.45px; }
 .panel-motto { margin: 2px 0 8px; font-size: 14px; font-style: italic; color: var(--ink-3); }
 .list { list-style: none; margin: 8px 0 0; padding: 0; }
-.list a { display: flex; align-items: center; gap: 8px; height: var(--row-h); color: var(--ink); text-decoration: none; font: 600 14px/20px var(--font-sans); }
+.list a { display: flex; align-items: center; gap: 8px; height: var(--row-h); color: var(--ink); text-decoration: none; font: 600 14px/20px var(--font-text); }
 .list a:hover .list-name { text-decoration: underline; }
 .list a:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
-.list-n { flex: none; width: 22px; text-align: right; font: 500 12px var(--font-sans); color: var(--ink-3); }
+.list-n { flex: none; width: 22px; text-align: right; font: 500 12px var(--font-text); color: var(--ink-3); }
 .list-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .list-value { flex: none; font: 10px/1 var(--font-pixel); letter-spacing: .5px; color: var(--ink-2); }
 .list .badge-sm { margin-left: auto; }
-.panel-more { display: block; margin-top: 10px; padding-top: 12px; text-align: center; border-top: 2px dashed var(--line-soft); font: 600 14px var(--font-sans); letter-spacing: .35px; color: var(--ink-3); text-decoration: none; }
+.panel-more { display: block; margin-top: 10px; padding-top: 12px; text-align: center; border-top: 2px dashed var(--line-soft); font: 600 14px var(--font-text); letter-spacing: .35px; color: var(--ink-3); text-decoration: none; }
 
 /* ---------- karta ---------- */
-.card { display: flex; gap: 16px; min-width: 0; padding: 16px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-md); }
+.card { display: flex; gap: 16px; min-width: 0; padding: 16px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); }
 .card-body { flex: 1; min-width: 0; }
 .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.card-head h3 { margin: 0; font: 800 18px/24px var(--font-sans); }
+.card-head h3 { margin: 0; font: 800 18px/24px var(--font-text); }
 .card-sub { margin: 4px 0 8px; font-size: 14px; color: var(--ink-2); }
 .amount { margin: 0 0 10px; font: 12px/1.6 var(--font-pixel); }
-.amount small { font: 600 12px var(--font-sans); color: var(--ink-3); }
-.amount.is-empty { font: italic 14px var(--font-sans); color: var(--ink-3); }
+.amount small { font: 600 12px var(--font-text); color: var(--ink-3); }
+.amount.is-empty { font: italic 14px var(--font-text); color: var(--ink-3); }
 
 /* ---------- filtry i formularze ---------- */
-.panel-filters { padding: 16px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-md); }
-.panel-filters h2 { margin: 0 0 10px; font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; }
+.panel-filters { padding: 16px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); }
+.panel-filters h2 { margin: 0 0 10px; font: 900 18px/28px var(--font-text); letter-spacing: -.45px; }
 .panel-filters .btn-full { margin-top: 12px; }
-.field input { box-sizing: border-box; width: 100%; padding: 8px 10px; font: 400 14px var(--font-sans); background: var(--surface); border: var(--border); border-radius: 0; box-shadow: var(--shadow-sm); }
+.field input { box-sizing: border-box; width: 100%; padding: 8px 10px; font: 400 14px var(--font-text); background: var(--surface); border: var(--frame); border-radius: 0; box-shadow: var(--depth-sm); }
 .field input:focus { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 3px 3px 0 var(--focus-deco); }
-fieldset { margin: 14px 0 0; padding: 10px 0 0; border: 0; border-top: 2px solid var(--line-soft); }
-legend { padding: 0; font: 800 14px var(--font-sans); }
+.panel-filters fieldset { margin: 14px 0 0; padding: 10px 0 0; border: 0; border-top: 2px solid var(--line-soft); }
+.panel-filters legend { padding: 0; font: 800 14px var(--font-text); }
 .checkbox { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
-.checkbox input { appearance: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; background: var(--surface); border: var(--border); }
+.checkbox input { appearance: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; background: var(--surface); border: var(--frame); }
 .checkbox input:checked { background: var(--ink); }
 .checkbox input:checked::after { content: ""; width: 6px; height: 6px; background: var(--highlight); }
 .checkbox input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 /* ---------- podium ---------- */
-.podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 10px; margin: 0; padding: 20px 14px 0; list-style: none; color: #fff; background: var(--podium); border: var(--border); box-shadow: var(--shadow-lg); }
+.podium { display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: 10px; margin: 0; padding: 20px 14px 0; list-style: none; color: #fff; background: var(--podium); border: var(--frame); box-shadow: var(--depth-lg); }
 .podium li { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; font-size: 13px; }
 .podium-2 { order: -1; }
 .podium-pts { font: 12px var(--font-pixel); }
 .podium-1 .podium-pts { color: var(--gold); }
-.podium-step { display: grid; place-items: center; width: 100%; font: 20px var(--font-pixel); color: var(--on-light); border: var(--border); border-bottom: 0; box-sizing: border-box; }
+.podium-step { display: grid; place-items: center; width: 100%; font: 20px var(--font-pixel); color: var(--on-light); border: var(--frame); border-bottom: 0; box-sizing: border-box; }
 .podium-1 .podium-step { height: 96px; background: var(--gold); }
 .podium-2 .podium-step { height: 64px; background: var(--silver); }
 .podium-3 .podium-step { height: 44px; background: var(--bronze); }
 
 /* ---------- tiery ---------- */
-.tier { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; background: var(--surface); border: var(--border); border-left-width: 10px; box-shadow: var(--shadow-sm); }
-.tier-name { font: 900 16px var(--font-sans); }
+.tier { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; background: var(--surface); border: var(--frame); border-left-width: 10px; box-shadow: var(--depth-sm); }
+.tier-name { font: 900 16px var(--font-text); }
 .tier-price { grid-row: span 2; font: 12px/1.8 var(--font-pixel); }
 .tier-desc { font-size: 13px; color: var(--ink-2); }
 .tier-legendary { border-left-color: var(--tier-legendary); }
@@ -1223,7 +1313,7 @@ legend { padding: 0; font: 800 14px var(--font-sans); }
 .tier-rare      { border-left-color: var(--tier-rare); }
 .tier-common    { border-left-color: var(--tier-common); }
 /* kompaktowy znacznik tieru — do kart, wierszy tabeli i koszyka */
-.tier-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; box-sizing: border-box; font: 700 12px/1 var(--font-sans); letter-spacing: .3px; text-transform: uppercase; white-space: nowrap; color: var(--ink); background: var(--surface); border: var(--border); border-left-width: 10px; }
+.tier-tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; box-sizing: border-box; font: 700 12px/1 var(--font-text); letter-spacing: .3px; text-transform: uppercase; white-space: nowrap; color: var(--ink); background: var(--surface); border: var(--frame); border-left-width: 10px; }
 .tier-tag.tier-legendary { border-left-color: var(--tier-legendary); }
 .tier-tag.tier-epic      { border-left-color: var(--tier-epic); }
 .tier-tag.tier-rare      { border-left-color: var(--tier-rare); }
@@ -1241,21 +1331,21 @@ legend { padding: 0; font: 800 14px var(--font-sans); }
 /* ---------- kontener i nagłówek strony ---------- */
 .container { max-width: 1216px; margin: 0 auto; padding: 0 24px; }
 @media (max-width: 600px) { .container { padding: 0 16px; } }
-.site-header { background: var(--paper); border-bottom: var(--border); }
+.site-header { background: var(--paper); border-bottom: var(--frame); }
 .site-header .container { display: flex; align-items: center; gap: 24px; min-height: 72px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
 .logo { font: 14px/1 var(--font-pixel); color: var(--ink); text-decoration: none; letter-spacing: 1px; }
 .logo span { color: var(--action); }
 .site-nav { display: flex; gap: 20px; }
-.site-nav a { font: 700 15px var(--font-sans); color: var(--ink); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
+.site-nav a { font: 700 15px var(--font-text); color: var(--ink); text-decoration: none; padding: 4px 0; border-bottom: 2px solid transparent; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { border-bottom-color: var(--ink); }
 .site-nav a:focus-visible, .logo:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .site-header .search-main { margin-left: auto; min-width: 280px; flex: 0 1 420px; }
 
 /* wyszukiwarka główna: pole + przycisk w jednej ramce */
-.search-main { display: flex; border: var(--border); box-shadow: 6px 6px 0 var(--focus-deco); background: var(--surface); }
-.search-main input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; font: 400 15px var(--font-sans); background: transparent; color: var(--ink); }
+.search-main { display: flex; border: var(--frame); box-shadow: 6px 6px 0 var(--focus-deco); background: var(--surface); }
+.search-main input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; font: 400 15px var(--font-text); background: transparent; color: var(--ink); }
 .search-main input:focus { outline: 3px solid var(--focus); outline-offset: -3px; }
-.search-main button { width: 48px; border: 0; border-left: var(--border); background: var(--ink); color: var(--on-ink); font: 14px var(--font-pixel); cursor: pointer; }
+.search-main button { width: 48px; border: 0; border-left: var(--frame); background: var(--ink); color: var(--on-ink); font: 14px var(--font-pixel); cursor: pointer; }
 .search-main button:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; }
 
 /* ---------- okruszki i nagłówek treści ---------- */
@@ -1263,9 +1353,9 @@ legend { padding: 0; font: 800 14px var(--font-sans); }
 .breadcrumbs li + li::before { content: "/"; margin-right: 6px; color: var(--ink-3); }
 .breadcrumbs a { color: var(--link); }
 .page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 8px 0 24px; }
-.page-head h1 { margin: 0; font: 900 24px/32px var(--font-sans); letter-spacing: -.6px; }
+.page-head h1 { margin: 0; font: 900 24px/32px var(--font-text); letter-spacing: -.6px; }
 .page-head p { margin: 4px 0 0; max-width: 720px; color: var(--ink-2); }
-.display { font: 900 40px/44px var(--font-sans); letter-spacing: -1px; margin: 0; }
+.display { font: 900 40px/44px var(--font-text); letter-spacing: -1px; margin: 0; }
 .mark { background: var(--mint); color: var(--on-light); padding: 0 .15em; }
 
 /* ---------- siatki ekranów ---------- */
@@ -1279,21 +1369,21 @@ legend { padding: 0; font: 800 14px var(--font-sans); }
 .stack { display: grid; gap: 20px; }
 
 /* ---------- zakładki / przełącznik okresu ---------- */
-.tabs { display: inline-flex; max-width: 100%; overflow-x: auto; border: var(--border); background: var(--surface); box-shadow: var(--shadow-sm); }
-.tabs button, .tabs a { flex: none; height: 36px; padding: 0 14px; border: 0; background: transparent; font: 700 14px var(--font-sans); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
-.tabs > * + * { border-left: var(--border); }
-.tabs [aria-selected="true"], .tabs [aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.tabs { display: inline-flex; max-width: 100%; overflow-x: auto; border: var(--frame); background: var(--surface); box-shadow: var(--depth-sm); }
+.tabs button, .tabs a { flex: none; height: 36px; padding: 0 14px; border: 0; background: transparent; font: 700 14px var(--font-text); color: var(--ink); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; }
+.tabs > * + * { border-left: var(--frame); }
+.tabs [aria-selected="true"], .tabs [aria-current="page"], .tabs [data-selected], .tabs [data-state="active"] { background: var(--ink); color: var(--on-ink); }
 .tabs button:focus-visible, .tabs a:focus-visible { outline: 3px solid var(--focus); outline-offset: -5px; }
 
 /* ---------- tabela danych ---------- */
-.table-wrap { position: relative; overflow-x: auto; background: var(--surface); border: var(--border); box-shadow: var(--shadow-lg); }
-.table { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--font-sans); }
-.table th { position: sticky; top: 0; height: 40px; padding: 0 12px; text-align: left; background: var(--paper); border-bottom: var(--border); font: 800 12px var(--font-sans); letter-spacing: .3px; text-transform: uppercase; white-space: nowrap; }
+.table-wrap { position: relative; overflow-x: auto; background: var(--surface); border: var(--frame); box-shadow: var(--depth-lg); }
+.table { width: 100%; border-collapse: collapse; font: 400 14px/20px var(--font-text); }
+.table th { position: sticky; top: 0; height: 40px; padding: 0 12px; text-align: left; background: var(--paper); border-bottom: var(--frame); font: 800 12px var(--font-text); letter-spacing: .3px; text-transform: uppercase; white-space: nowrap; }
 .table td { height: 44px; padding: 0 12px; border-bottom: 2px solid var(--paper); vertical-align: middle; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tbody tr:hover { background: var(--row-hover); }
 .table .num { text-align: right; font: 10px/1 var(--font-pixel); letter-spacing: .5px; white-space: nowrap; }
-.table th.num { font: 800 12px var(--font-sans); }
+.table th.num { font: 800 12px var(--font-text); }
 .table .name { font-weight: 600; }
 .table .name a { color: var(--ink); text-decoration: none; }
 .table .name a:hover { text-decoration: underline; }
@@ -1315,7 +1405,7 @@ th[aria-sort="descending"] .sort::after, .sort[aria-sort="descending"]::after { 
 .sorted::after { content: "▼"; font-size: 8px; color: var(--ink); }
 th[aria-sort="ascending"] .sorted::after { content: "▲"; }
 /* miejsce w rankingu: kwadrat z numerem, top 3 w kolorach NES */
-.rank { display: inline-grid; place-items: center; min-width: 28px; padding: 0 4px; height: 28px; font: 10px/1 var(--font-pixel); border: var(--border); background: var(--surface); box-sizing: border-box; }
+.rank { display: inline-grid; place-items: center; min-width: 28px; padding: 0 4px; height: 28px; font: 10px/1 var(--font-pixel); border: var(--frame); background: var(--surface); box-sizing: border-box; }
 .rank-1 { background: var(--gold); } .rank-2 { background: var(--silver); } .rank-3 { background: var(--bronze); }
 .rank-1, .rank-2, .rank-3 { color: var(--on-light); }
 /* zmiana wartości */
@@ -1323,35 +1413,35 @@ th[aria-sort="ascending"] .sorted::after { content: "▲"; }
 
 /* ---------- paginacja ---------- */
 .pagination { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
-.pagination a, .pagination span { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; box-sizing: border-box; font: 10px/1 var(--font-pixel); color: var(--ink); text-decoration: none; background: var(--surface); border: var(--border); box-shadow: var(--shadow-sm); }
+.pagination a, .pagination span { display: inline-grid; place-items: center; min-width: 36px; height: 36px; padding: 0 8px; box-sizing: border-box; font: 10px/1 var(--font-pixel); color: var(--ink); text-decoration: none; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); }
 .pagination [aria-current="page"] { background: var(--ink); color: var(--on-ink); box-shadow: none; }
 .pagination a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .pagination .gap { border: 0; box-shadow: none; background: transparent; }
 .pagination [aria-disabled="true"] { color: var(--ink-3); border-color: var(--ink-3); box-shadow: none; cursor: not-allowed; }
 
 /* ---------- callout, pusty stan, sekcje ---------- */
-.callout { padding: 14px 16px; background: var(--mint); border: var(--border); color: var(--on-light); }
+.callout { padding: 14px 16px; background: var(--mint); border: var(--frame); color: var(--on-light); }
 .callout strong { font-weight: 800; }
-.empty { display: grid; justify-items: center; gap: 12px; padding: 40px 24px; text-align: center; background: var(--surface); border: var(--border); box-shadow: var(--shadow-lg); }
-.empty h2 { margin: 0; font: 900 24px/32px var(--font-sans); letter-spacing: -.6px; }
+.empty { display: grid; justify-items: center; gap: 12px; padding: 40px 24px; text-align: center; background: var(--surface); border: var(--frame); box-shadow: var(--depth-lg); }
+.empty h2 { margin: 0; font: 900 24px/32px var(--font-text); letter-spacing: -.6px; }
 .empty p { margin: 0; max-width: 46ch; color: var(--ink-2); }
 .empty-art { width: 96px; height: 96px; image-rendering: pixelated; }
 .section { margin: 40px 0; }
 .section-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
-.section-title h2 { margin: 0; font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; }
+.section-title h2 { margin: 0; font: 900 18px/28px var(--font-text); letter-spacing: -.45px; }
 
 /* ---------- opisy / listy definicji (szczegóły encji) ---------- */
-.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin: 0; border: var(--border); background: var(--surface); }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0; margin: 0; border: var(--frame); background: var(--surface); }
 .facts div { padding: 10px 12px; border-right: 2px solid var(--paper); border-bottom: 2px solid var(--paper); }
-.facts dt { font: 800 11px var(--font-sans); letter-spacing: .3px; text-transform: uppercase; color: var(--ink-3); }
-.facts dd { margin: 4px 0 0; font: 600 15px var(--font-sans); }
+.facts dt { font: 800 11px var(--font-text); letter-spacing: .3px; text-transform: uppercase; color: var(--ink-3); }
+.facts dd { margin: 4px 0 0; font: 600 15px var(--font-text); }
 .facts dd.num { font: 12px/1.6 var(--font-pixel); }
 .prose { max-width: 70ch; }
-.prose h2 { font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; margin: 24px 0 8px; }
+.prose h2 { font: 900 18px/28px var(--font-text); letter-spacing: -.45px; margin: 24px 0 8px; }
 .prose p, .prose li { color: var(--ink-2); }
 
 /* ---------- stopka ---------- */
-.site-footer { margin-top: 64px; border-top: var(--border); padding: 24px 0 40px; font-size: 14px; color: var(--ink-2); }
+.site-footer { margin-top: 64px; border-top: var(--frame); padding: 24px 0 40px; font-size: 14px; color: var(--ink-2); }
 .site-footer a { color: var(--link); }
 
 /* ========== v1.6 — decyzje z dokumentacji komponentów (2026-11-10) ========== */
@@ -1377,9 +1467,9 @@ th[aria-sort="ascending"] .sorted::after { content: "▲"; }
 }
 
 /* ---------- stany: błąd pola ---------- */
-.field label { display: block; margin: 0 0 6px; font: 700 14px var(--font-sans); }
+.field label { display: block; margin: 0 0 6px; font: 700 14px var(--font-text); }
 .field.is-error input, .field input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 2px 2px 0 var(--danger); }
-.field-error { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font: 600 13px/18px var(--font-sans); color: var(--ink); }
+.field-error { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font: 600 13px/18px var(--font-text); color: var(--ink); }
 .field-error::before { content: "!"; flex: none; display: grid; place-items: center; width: 18px; height: 18px; font: 10px/1 var(--font-pixel); color: #fff; background: var(--danger); clip-path: var(--notch); }
 .field-hint { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
 
@@ -1402,8 +1492,8 @@ th[aria-sort="ascending"] .sorted::after { content: "▲"; }
 @media (prefers-reduced-motion: reduce) { .btn.is-loading::after, .skel { animation: none; } }
 
 /* ---------- stany: błąd wczytania i komunikat błędu w treści ---------- */
-.load-error { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--surface); border: var(--border); border-left: 10px solid var(--danger); box-shadow: var(--shadow-lg); }
-.load-error h2, .load-error h3 { margin: 0; font: 900 18px/24px var(--font-sans); }
+.load-error { display: grid; gap: 10px; justify-items: start; padding: 16px; background: var(--surface); border: var(--frame); border-left: 10px solid var(--danger); box-shadow: var(--depth-lg); }
+.load-error h2, .load-error h3 { margin: 0; font: 900 18px/24px var(--font-text); }
 .load-error p { margin: 0; color: var(--ink-2); font-size: 14px; }
 .load-error .code { font: 10px/1 var(--font-pixel); color: var(--ink-3); }
 .callout.callout-danger { background: var(--surface); color: var(--ink); border-left: 10px solid var(--danger); }
@@ -1421,11 +1511,11 @@ th[aria-sort="ascending"] .sorted::after { content: "▲"; }
 
 /* ---------- powiadomienia: w treści (.notice) i wyskakujące (.toast) ---------- */
 .notice { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start; padding: 12px 12px 12px 14px; color: var(--ink);
-  background: var(--surface); border: var(--border); border-left: 10px solid var(--st, var(--status-info)); }
+  background: var(--surface); border: var(--frame); border-left: 10px solid var(--st, var(--status-info)); }
 .notice-icon { display: grid; place-items: center; width: 28px; height: 28px; color: var(--on-st, var(--on-status-info)); background: var(--st, var(--status-info)); clip-path: var(--notch); }
 .notice-icon .icon { width: 24px; height: 24px; }
 .notice-body { min-width: 0; padding-top: 3px; font-size: 14px; line-height: 20px; }
-.notice-title { display: block; font: 800 15px/20px var(--font-sans); }
+.notice-title { display: block; font: 800 15px/20px var(--font-text); }
 .notice-body p { margin: 2px 0 0; color: var(--ink-2); }
 .notice-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .notice > .icon-btn { margin: -6px -6px 0 0; }
@@ -1434,11 +1524,11 @@ th[aria-sort="ascending"] .sorted::after { content: "▲"; }
 .notice-warning { --st: var(--status-warning); --on-st: var(--on-status-warning); }
 .notice-error   { --st: var(--status-error);   --on-st: var(--on-status-error); }
 .toasts { position: fixed; z-index: var(--z-toast); right: 16px; bottom: 16px; display: grid; gap: 12px; width: min(400px, calc(100vw - 32px)); margin: 0; padding: 0; list-style: none; }
-.toast { box-shadow: var(--shadow-md); animation: pp-toast-in var(--motion-slow) var(--ease-steps); }
+.toast { box-shadow: var(--depth-md); animation: pp-toast-in var(--motion-slow) var(--ease-steps); }
 @keyframes pp-toast-in { from { transform: translateY(12px); opacity: 0; } }
 
 /* ---------- formularze: lista wyboru, radio, przełącznik, pole wielowierszowe, licznik, plik ---------- */
-.field textarea, .field select { box-sizing: border-box; width: 100%; padding: 8px 10px; font: 400 14px/20px var(--font-sans); color: var(--ink); background: var(--surface); border: var(--border); border-radius: 0; box-shadow: var(--shadow-sm); }
+.field textarea, .field select { box-sizing: border-box; width: 100%; padding: 8px 10px; font: 400 14px/20px var(--font-text); color: var(--ink); background: var(--surface); border: var(--frame); border-radius: 0; box-shadow: var(--depth-sm); }
 .field textarea { min-height: 96px; resize: vertical; }
 .field input, .field textarea, .field select { color: var(--ink); }
 .field textarea:focus, .field select:focus { outline: 3px solid var(--focus); outline-offset: 2px; box-shadow: 3px 3px 0 var(--focus-deco); }
@@ -1452,65 +1542,67 @@ th[aria-sort="ascending"] .sorted::after { content: "▲"; }
 .field input:disabled, .field textarea:disabled, .field select:disabled { color: var(--disabled-ink); background: var(--disabled-bg); border-color: var(--disabled-line); box-shadow: none; cursor: not-allowed; }
 .field input[readonly], .field textarea[readonly] { background: var(--paper); border-style: dashed; box-shadow: none; }
 .radio { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
-.radio input { appearance: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0; background: var(--surface); border: var(--border);
+.radio input { appearance: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0; background: var(--surface); border: var(--frame);
   clip-path: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px); }
 .radio input:checked::after { content: ""; width: 6px; height: 6px; background: var(--ink); box-shadow: 0 0 0 2px var(--highlight); }
 .radio input:focus-visible, .checkbox input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; clip-path: none; }
 .checkbox input:disabled, .radio input:disabled { background: var(--disabled-bg); border-color: var(--disabled-line); cursor: not-allowed; }
 .checkbox:has(input:disabled), .radio:has(input:disabled) { color: var(--ink-3); }
-.switch { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0; font: 600 14px var(--font-sans); color: var(--ink); background: none; border: 0; cursor: pointer; text-align: left; }
-.switch-track { position: relative; flex: none; width: 44px; height: 24px; box-sizing: border-box; background: var(--paper); border: var(--border); }
+.switch { display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0; font: 600 14px var(--font-text); color: var(--ink); background: none; border: 0; cursor: pointer; text-align: left; }
+.switch-track { position: relative; flex: none; width: 44px; height: 24px; box-sizing: border-box; background: var(--paper); border: var(--frame); }
 .switch-track::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; background: var(--ink); transition: transform var(--motion-base) var(--ease-steps); }
-.switch[aria-checked="true"] .switch-track { background: var(--action); }
-.switch[aria-checked="true"] .switch-track::after { transform: translateX(20px); background: var(--surface); }
+.switch[aria-checked="true"] .switch-track, .switch[data-checked] .switch-track, .switch[data-state="checked"] .switch-track { background: var(--action); }
+.switch[aria-checked="true"] .switch-track::after, .switch[data-checked] .switch-track::after, .switch[data-state="checked"] .switch-track::after { transform: translateX(20px); background: var(--surface); }
 .switch-state { font: 10px/1 var(--font-pixel); color: var(--ink-3); min-width: 3.5em; }
 .switch:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.stepper { display: inline-flex; align-items: stretch; border: var(--border); background: var(--surface); box-shadow: var(--shadow-sm); }
+.stepper { display: inline-flex; align-items: stretch; border: var(--frame); background: var(--surface); box-shadow: var(--depth-sm); }
 .stepper button { width: 36px; height: 36px; padding: 0; display: grid; place-items: center; color: var(--ink); background: var(--surface); border: 0; cursor: pointer; }
 .stepper button:hover { background: var(--paper); }
 .stepper button:focus-visible, .stepper input:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .stepper button[aria-disabled="true"] { color: var(--ink-3); cursor: not-allowed; background: var(--paper); }
-.stepper input { width: 52px; height: 36px; box-sizing: border-box; padding: 0; text-align: center; font: 12px var(--font-pixel); color: var(--ink); background: var(--surface); border: 0; border-left: var(--border); border-right: var(--border); -moz-appearance: textfield; }
+.stepper input { width: 52px; height: 36px; box-sizing: border-box; padding: 0; text-align: center; font: 12px var(--font-pixel); color: var(--ink); background: var(--surface); border: 0; border-left: var(--frame); border-right: var(--frame); -moz-appearance: textfield; }
 .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.upload, .field .upload { position: relative; display: grid; margin: 0; font: 400 14px/20px var(--font-sans); justify-items: center; gap: 6px; padding: 20px 16px; text-align: center; background: var(--surface); border: 2px dashed var(--line-soft); cursor: pointer; }
+.upload, .field .upload { position: relative; display: grid; margin: 0; font: 400 14px/20px var(--font-text); justify-items: center; gap: 6px; padding: 20px 16px; text-align: center; background: var(--surface); border: 2px dashed var(--line-soft); cursor: pointer; }
 .upload:hover, .upload.is-drag { border-color: var(--line); background: var(--paper); }
 .upload:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .upload input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.upload-title { font: 800 15px var(--font-sans); }
+.upload-title { font: 800 15px var(--font-text); }
 .upload-title u { color: var(--link); }
 .upload-hint { font-size: 13px; color: var(--ink-3); }
 .upload.is-error { border-color: var(--danger); border-style: solid; }
 .file-list { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
-.file-list li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 10px; background: var(--surface); border: var(--border); font-size: 14px; }
+.file-list li { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 10px; background: var(--surface); border: var(--frame); font-size: 14px; }
 .file-list .file-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
 .file-list .file-size { font: 10px/1 var(--font-pixel); color: var(--ink-3); }
 
 /* ---------- nakładki: okno, szuflada, menu, podpowiedź ---------- */
-dialog.modal, dialog.drawer { padding: 0; color: var(--ink); background: var(--surface); border: var(--border); box-shadow: var(--shadow-lg); }
-dialog.modal { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px); }
-dialog.modal[open] { animation: pp-pop var(--motion-slow) var(--ease-steps); }
-dialog.drawer { position: fixed; inset: 0 0 0 auto; width: min(380px, 92vw); height: 100%; max-height: none; margin: 0; border-width: 0 0 0 2px; box-shadow: -6px 0 0 var(--shadow-color); }
-dialog.drawer[open] { display: flex; flex-direction: column; animation: pp-slide var(--motion-slow) var(--ease-steps); }
-dialog.modal::backdrop, dialog.drawer::backdrop { background: rgba(0, 2, 28, .55); background-image: conic-gradient(rgba(0, 2, 28, .35) 25%, transparent 0 50%, rgba(0, 2, 28, .35) 0 75%, transparent 0); background-size: 4px 4px; }
+.modal, .drawer { padding: 0; color: var(--ink); background: var(--surface); border: var(--frame); box-shadow: var(--depth-lg); }
+.modal { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 64px); }
+.modal:not(dialog) { position: fixed; z-index: var(--z-modal); inset: 0; height: fit-content; margin: auto; overflow: auto; } /* div[role=dialog] z Base UI / Radix / React Aria */
+dialog.modal[open], .modal:not(dialog), .modal[data-open], .modal[data-state="open"] { animation: pp-pop var(--motion-slow) var(--ease-steps); }
+.drawer { position: fixed; z-index: var(--z-drawer); inset: 0 0 0 auto; width: min(380px, 92vw); height: 100%; max-height: none; margin: 0; border-width: 0 0 0 2px; box-shadow: -6px 0 0 var(--shadow-color); }
+dialog.drawer[open], .drawer:not(dialog) { display: flex; flex-direction: column; animation: pp-slide var(--motion-slow) var(--ease-steps); }
+.modal-backdrop { position: fixed; inset: 0; z-index: calc(var(--z-drawer) - 1); }
+dialog.modal::backdrop, dialog.drawer::backdrop, .modal-backdrop { background: rgba(0, 2, 28, .55); background-image: conic-gradient(rgba(0, 2, 28, .35) 25%, transparent 0 50%, rgba(0, 2, 28, .35) 0 75%, transparent 0); background-size: 4px 4px; }
 @keyframes pp-pop { from { transform: translateY(8px); opacity: 0; } }
 @keyframes pp-slide { from { transform: translateX(24px); opacity: 0; } }
-.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px; border-bottom: var(--border); background: var(--paper); }
-.modal-head h2 { margin: 0; font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 12px 12px 20px; border-bottom: var(--frame); background: var(--paper); }
+.modal-head h2 { margin: 0; font: 900 18px/28px var(--font-text); letter-spacing: -.45px; }
 .modal-body { padding: 20px; overflow: auto; }
-dialog.drawer .modal-body { flex: 1; }
+.drawer .modal-body { flex: 1; }
 .modal-body > :first-child { margin-top: 0; }
 .modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; padding: 16px 20px; border-top: 2px dashed var(--line-soft); }
-dialog.drawer .panel-filters { border: 0; box-shadow: none; padding: 0; }
-dialog.drawer .panel-filters h2 { display: none; }
+.drawer .panel-filters { border: 0; box-shadow: none; padding: 0; }
+.drawer .panel-filters h2 { display: none; }
 .menu { position: relative; display: inline-block; }
-.menu-list { position: absolute; z-index: var(--z-dropdown); right: 0; top: calc(100% + 4px); min-width: 200px; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: var(--border); box-shadow: var(--shadow-md); }
-.menu-list button, .menu-list a { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; box-sizing: border-box; font: 600 14px var(--font-sans); color: var(--ink); text-align: left; text-decoration: none; background: none; border: 0; cursor: pointer; }
-.menu-list button:hover, .menu-list a:hover, .menu-list button:focus-visible, .menu-list a:focus-visible { background: var(--ink); color: var(--on-ink); outline: none; }
+.menu-list { position: absolute; z-index: var(--z-dropdown); right: 0; top: calc(100% + 4px); min-width: 200px; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); }
+.menu-list button, .menu-list a { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; box-sizing: border-box; font: 600 14px var(--font-text); color: var(--ink); text-align: left; text-decoration: none; background: none; border: 0; cursor: pointer; }
+.menu-list button:hover, .menu-list a:hover, .menu-list button:focus-visible, .menu-list a:focus-visible, .menu-list [data-highlighted] { background: var(--ink); color: var(--on-ink); outline: none; }
 .menu-list .is-danger { color: var(--danger); }
 .menu-list hr { margin: 4px 0; border: 0; border-top: 2px dashed var(--line-soft); }
 .tip { position: relative; display: inline-flex; vertical-align: middle; }
 .tip-body { position: absolute; z-index: var(--z-tooltip); left: 50%; bottom: 100%; width: max-content; max-width: min(260px, calc(100vw - 32px)); padding: 8px 10px; transform: translateX(calc(-50% + var(--tip-shift, 0px)));
-  font: 600 13px/18px var(--font-sans); color: var(--on-ink); background: var(--ink); border: 2px solid var(--ink); box-shadow: var(--shadow-sm); display: none; }
+  font: 600 13px/18px var(--font-text); color: var(--on-ink); background: var(--ink); border: 2px solid var(--ink); box-shadow: var(--depth-sm); display: none; }
 .tip-body::after { content: ""; position: absolute; left: calc(50% - 4px - var(--tip-shift, 0px)); top: 100%; width: 8px; height: 6px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .tip:hover .tip-body, .tip:focus-within .tip-body { display: block; }
 .tip.is-dismissed .tip-body { display: none; }
@@ -1541,19 +1633,19 @@ dialog.drawer .panel-filters h2 { display: none; }
 
 /* ---------- ostrzeżenie pola (podpowiada, nie blokuje wysłania) ---------- */
 .field.is-warning input, .field.is-warning textarea, .field.is-warning select { border-color: var(--status-warning); box-shadow: 2px 2px 0 var(--status-warning); }
-.field-warning { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font: 600 13px/18px var(--font-sans); color: var(--ink); }
+.field-warning { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; font: 600 13px/18px var(--font-text); color: var(--ink); }
 .field-warning::before { content: "!"; flex: none; display: grid; place-items: end center; width: 18px; height: 18px; padding-bottom: 1px; box-sizing: border-box; font: 9px/1 var(--font-pixel); color: var(--on-status-warning); background: var(--status-warning); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 
 /* ---------- kroki formularza (postęp) ---------- */
 .steps-progress { display: flex; margin: 0 0 24px; padding: 0; list-style: none; counter-reset: step; }
-.steps-progress li { position: relative; flex: 1; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font: 600 13px/18px var(--font-sans); color: var(--ink-3); counter-increment: step; }
+.steps-progress li { position: relative; flex: 1; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center; font: 600 13px/18px var(--font-text); color: var(--ink-3); counter-increment: step; }
 .steps-progress li::before { content: counter(step); position: relative; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; box-sizing: border-box; font: 10px/1 var(--font-pixel); color: var(--ink-3); background: var(--surface); border: 2px dashed var(--line-soft); }
 .steps-progress li + li::after { content: ""; position: absolute; top: 13px; right: 50%; width: 100%; height: 2px; background: var(--line-soft); }
 .steps-progress li.is-done { color: var(--ink-2); }
-.steps-progress li.is-done::before { content: "✓"; font: 900 14px/1 var(--font-sans); color: var(--on-action); background: var(--action); border: var(--border); }
+.steps-progress li.is-done::before { content: "✓"; font: 900 14px/1 var(--font-text); color: var(--on-action); background: var(--action); border: var(--frame); }
 .steps-progress li.is-done + li::after { background: var(--line); }
 .steps-progress li[aria-current="step"] { color: var(--ink); font-weight: 800; }
-.steps-progress li[aria-current="step"]::before { color: var(--on-ink); background: var(--ink); border: var(--border); }
+.steps-progress li[aria-current="step"]::before { color: var(--on-ink); background: var(--ink); border: var(--frame); }
 @media (max-width: 600px) { .steps-progress .step-label { display: none; } .steps-progress li[aria-current="step"] .step-label { display: block; } }
 .wizard-step > h2:first-child, .wizard-step > legend:first-child { margin-top: 0; }
 .wizard-nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 2px dashed var(--line-soft); }
@@ -1563,18 +1655,18 @@ dialog.drawer .panel-filters h2 { display: none; }
 .table .col-check { width: 40px; padding-right: 0; }
 .table .col-check .checkbox { margin: 0; }
 .table tbody tr[aria-selected="true"] { background: var(--row-selected); box-shadow: inset 4px 0 0 var(--focus); }
-.bulk-bar { position: sticky; bottom: 16px; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; color: var(--on-ink); background: var(--ink); border: var(--border); box-shadow: var(--shadow-md); }
+.bulk-bar { position: sticky; bottom: 16px; z-index: var(--z-sticky); display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; color: var(--on-ink); background: var(--ink); border: var(--frame); box-shadow: var(--depth-md); }
 .bulk-count { margin-right: auto; font: 11px/1.6 var(--font-pixel); }
 
 /* ---------- ładowanie: pasek postępu, ładowanie w miejscu, „Pokaż więcej” ---------- */
 .progress { display: grid; gap: 6px; }
-.progress-label { display: flex; justify-content: space-between; gap: 12px; font: 600 13px var(--font-sans); }
+.progress-label { display: flex; justify-content: space-between; gap: 12px; font: 600 13px var(--font-text); }
 .progress-label .num { font: 10px/1.6 var(--font-pixel); color: var(--ink-2); }
-.progress-track { height: 16px; box-sizing: border-box; padding: 2px; overflow: hidden; background: var(--surface); border: var(--border); }
+.progress-track { height: 16px; box-sizing: border-box; padding: 2px; overflow: hidden; background: var(--surface); border: var(--frame); }
 .progress-fill { height: 100%; width: var(--value, 0%); background: repeating-linear-gradient(90deg, var(--action) 0 8px, transparent 8px 10px); transition: width var(--motion-base) var(--ease-steps); }
 .progress.is-indeterminate .progress-fill { width: 30%; animation: pp-indet 1.2s steps(8) infinite; }
 @keyframes pp-indet { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
-.inline-loading { display: inline-flex; align-items: center; gap: 10px; min-height: 24px; font: 600 14px var(--font-sans); color: var(--ink-2); }
+.inline-loading { display: inline-flex; align-items: center; gap: 10px; min-height: 24px; font: 600 14px var(--font-text); color: var(--ink-2); }
 .inline-loading::before { content: ""; flex: none; width: 4px; height: 4px; margin-right: 18px; background: var(--ink); box-shadow: 8px 0 0 var(--ink), 16px 0 0 var(--ink); animation: pp-dots 900ms steps(1) infinite; }
 .inline-loading.is-done::before { animation: none; width: 18px; height: 18px; margin-right: 0; box-shadow: none; background: var(--status-success); clip-path: var(--notch); }
 .inline-loading.is-error::before { animation: none; width: 18px; height: 18px; margin-right: 0; box-shadow: none; background: var(--status-error); clip-path: var(--notch); }
@@ -1584,19 +1676,19 @@ dialog.drawer .panel-filters h2 { display: none; }
 @media (prefers-reduced-motion: reduce) { .progress.is-indeterminate .progress-fill { animation: none; width: 100%; opacity: .5; } .inline-loading::before { animation: none; } }
 
 /* ---------- wykresy (charts.js rysuje SVG; tu rama, legenda, dymek, tabela danych) ---------- */
-.chart { position: relative; min-width: 0; margin: 0; padding: 16px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-md); }
-.chart-title { margin: 0; font: 800 15px/20px var(--font-sans); }
+.chart { position: relative; min-width: 0; margin: 0; padding: 16px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); }
+.chart-title { margin: 0; font: 800 15px/20px var(--font-text); }
 .chart-sub { margin: 2px 0 12px; font-size: 13px; color: var(--ink-3); }
 .chart-plot { position: relative; }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .chart svg text { font: 8px var(--font-pixel); fill: var(--chart-axis); }
 .chart svg .lbl-strong { fill: var(--ink); }
 .chart .hit { fill: transparent; cursor: default; }
-.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 600 13px var(--font-sans); color: var(--ink-2); }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 12px 0 0; padding: 0; list-style: none; font: 600 13px var(--font-text); color: var(--ink-2); }
 .chart-legend li { display: inline-flex; align-items: center; gap: 6px; }
 .chart-legend .swatch { flex: none; width: 12px; height: 12px; background: var(--c); }
 .chart-legend .num { font: 9px/1.6 var(--font-pixel); color: var(--ink); }
-.chart-tip { position: absolute; z-index: var(--z-tooltip); pointer-events: none; padding: 6px 8px; font: 600 13px/18px var(--font-sans); color: var(--on-ink); background: var(--ink); border: 2px solid var(--ink); box-shadow: var(--shadow-sm); white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); }
+.chart-tip { position: absolute; z-index: var(--z-tooltip); pointer-events: none; padding: 6px 8px; font: 600 13px/18px var(--font-text); color: var(--on-ink); background: var(--ink); border: 2px solid var(--ink); box-shadow: var(--depth-sm); white-space: nowrap; transform: translate(-50%, calc(-100% - 8px)); }
 .chart-tip[hidden] { display: none; }
 .chart-tip b { display: block; font: 10px/1.6 var(--font-pixel); }
 .chart-data { margin-top: 12px; font-size: 13px; }
@@ -1604,10 +1696,10 @@ dialog.drawer .panel-filters h2 { display: none; }
 .chart-data summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .chart-data .table-wrap { margin-top: 8px; box-shadow: none; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 16px; }
-.stat { display: grid; align-content: start; gap: 4px; padding: 14px 16px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-sm); }
-.stat-label { font: 600 13px var(--font-sans); color: var(--ink-2); }
+.stat { display: grid; align-content: start; gap: 4px; padding: 14px 16px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); }
+.stat-label { font: 600 13px var(--font-text); color: var(--ink-2); }
 .stat-value { font: 20px/1.4 var(--font-pixel); color: var(--ink); }
-.stat-delta { font: 600 13px var(--font-sans); color: var(--ink-2); }
+.stat-delta { font: 600 13px var(--font-text); color: var(--ink-2); }
 .stat-delta .up::before { content: "▲ "; color: var(--action); }
 .stat-delta .down::before { content: "▼ "; color: var(--danger); }
 .stat .chart-spark { margin-top: 6px; }
@@ -1627,7 +1719,7 @@ dialog.drawer .panel-filters h2 { display: none; }
 
 /* ---------- zakres od–do ---------- */
 .range { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 8px; margin-top: 8px; }
-.range .field > span, .range .field > label { display: block; margin: 0 0 4px; font: 700 12px var(--font-sans); color: var(--ink-3); }
+.range .field > span, .range .field > label { display: block; margin: 0 0 4px; font: 700 12px var(--font-text); color: var(--ink-3); }
 .range .dash { padding-bottom: 10px; font-weight: 800; }
 .range + .field-error { margin-top: 8px; }
 
@@ -1635,21 +1727,21 @@ dialog.drawer .panel-filters h2 { display: none; }
 
 /* ---------- kod kraju: zamiast flag-emoji, zawsze z pełną nazwą obok ----------
    <td><span class="cc" aria-hidden="true">PL</span>Polska</td> */
-.cc { display: inline-grid; place-items: center; min-width: 28px; height: 20px; margin-right: 6px; padding: 0 3px; box-sizing: border-box; font: 7px/1 var(--font-pixel); letter-spacing: .5px; color: var(--ink); background: var(--paper); border: var(--border); vertical-align: middle; }
+.cc { display: inline-grid; place-items: center; min-width: 28px; height: 20px; margin-right: 6px; padding: 0 3px; box-sizing: border-box; font: 7px/1 var(--font-pixel); letter-spacing: .5px; color: var(--ink); background: var(--paper); border: var(--frame); vertical-align: middle; }
 
 /* ---------- wyszukiwarka z listą wyboru (miasto, kategoria) ----------
    <form class="search-main has-select" role="search"><input …><div class="select"><select …></select></div><button type="submit">Szukaj</button></form> */
-.search-main .select { flex: none; border-left: var(--border); }
-.search-main .select select { appearance: none; height: 100%; min-height: 44px; padding: 0 40px 0 12px; border: 0; border-radius: 0; background: transparent; font: 600 15px var(--font-sans); color: var(--ink); cursor: pointer; }
+.search-main .select { flex: none; border-left: var(--frame); }
+.search-main .select select { appearance: none; height: 100%; min-height: 44px; padding: 0 40px 0 12px; border: 0; border-radius: 0; background: transparent; font: 600 15px var(--font-text); color: var(--ink); cursor: pointer; }
 .search-main .select select:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
 .search-main .select::after { bottom: auto; top: 50%; transform: translateY(-50%); }
 .search-main.has-select button { width: auto; padding: 0 18px; font-size: 12px; }
 @media (max-width: 600px) {
   .search-main.has-select { flex-wrap: wrap; }
   .search-main.has-select input { flex: 1 1 100%; }
-  .search-main.has-select .select { flex: 1 1 auto; border-left: 0; border-top: var(--border); }
+  .search-main.has-select .select { flex: 1 1 auto; border-left: 0; border-top: var(--frame); }
   .search-main.has-select .select select { width: 100%; }
-  .search-main.has-select button { border-top: var(--border); }
+  .search-main.has-select button { border-top: var(--frame); }
 }
 
 /* ---------- pionowa karta produktu (sklep, katalog, galeria) ----------
@@ -1657,14 +1749,196 @@ dialog.drawer .panel-filters h2 { display: none; }
    <h3>Nazwa</h3><span class="tier-tag tier-legendary">Legendarny</span><ul class="card-meta">…</ul>
    <div class="card-foot"><span class="card-price">…</span><button class="btn btn-secondary btn-compact">…</button></div></article> */
 .card-vertical { flex-direction: column; gap: 10px; }
-.card-vertical > h3, .card-vertical .card-head h3 { margin: 0; font: 800 18px/24px var(--font-sans); }
+.card-vertical > h3, .card-vertical .card-head h3 { margin: 0; font: 800 18px/24px var(--font-text); }
 .card-vertical > .tier-tag { align-self: flex-start; }
 .card-vertical .card-meta { margin: 0; }
 .card-vertical .card-foot { flex-wrap: wrap; gap: 8px 12px; margin-top: auto; }
-.card-art { display: grid; place-items: center; height: 88px; background: var(--paper); border: var(--border); }
+.card-art { display: grid; place-items: center; height: 88px; background: var(--paper); border: var(--frame); }
 .card-art img { max-height: 64px; image-rendering: pixelated; }
 .card-price { display: inline-flex; align-items: center; gap: 6px; font: 12px/1 var(--font-pixel); color: var(--ink); white-space: nowrap; }
-.card-price small { font: 600 12px var(--font-sans); color: var(--ink-3); }
+.card-price small { font: 600 12px var(--font-text); color: var(--ink-3); }
+
+/* ========== v1.12 — kandydaci z migracji aplikacji React (raport 2026-12-02), przyjęte 2026-12-02 ========== */
+
+/* ---------- link „Przejdź do treści” (pierwszy element <body>) ----------
+   <a class="skip-link" href="#tresc">Przejdź do treści</a> … <main id="tresc" tabindex="-1"> */
+.skip-link { position: absolute; z-index: var(--z-tooltip); left: 16px; top: 12px; display: inline-flex; align-items: center; height: var(--btn-h); padding: 0 18px;
+  font: 700 15px/1 var(--font-text); color: var(--ink); text-decoration: none; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm);
+  transform: translateY(calc(-100% - 24px)); }
+.skip-link:focus { transform: none; outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- przycisk niszczący: tylko w oknie potwierdzenia albo jako druga akcja ----------
+   <button class="btn btn-danger" type="button">Usuń wszystkie dane</button> */
+.btn-danger { background: var(--danger); color: var(--on-status-error); box-shadow: inset 0 -4px 0 var(--action-edge), inset 0 0 0 2px var(--line); }
+.btn-danger:not([aria-disabled="true"]):not(.is-pressed):not(:active):hover { box-shadow: inset 0 -6px 0 var(--action-edge), inset 0 0 0 2px var(--line); }
+
+/* ---------- znacznik statusu: zawsze ikona + tekst (kolor nie jest jedynym nośnikiem) ----------
+   <span class="badge badge-status" data-status="success"><span class="icon icon-sm i-success" aria-hidden="true"></span>Opublikowana</span> */
+.badge-status { gap: 6px; text-transform: none; letter-spacing: 0; font-size: 13px; padding: 4px 8px 4px 6px; box-shadow: none; border-left: 6px solid var(--st, var(--status-info)); }
+.badge-status .icon { width: 12px; height: 12px; color: var(--st, var(--status-info)); }
+.badge-status[data-status="info"]    { --st: var(--status-info); }
+.badge-status[data-status="success"] { --st: var(--status-success); }
+.badge-status[data-status="warning"] { --st: var(--status-warning); }
+.badge-status[data-status="error"]   { --st: var(--status-error); }
+.badge-status[data-status="neutral"] { --st: var(--ink-3); }
+
+/* ---------- usuwalny chip aktywnego filtra (tworzy go list-controls.js albo kod aplikacji) ----------
+   <button class="chip chip-remove" type="button" aria-label="Usuń filtr: Zdalnie">Zdalnie<span class="icon icon-sm i-close" aria-hidden="true"></span></button> */
+.chip-remove { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 8px; border: 0; cursor: pointer; }
+.chip-remove .icon { width: 12px; height: 12px; }
+.chip-remove:hover { background: var(--ink); color: var(--on-ink); }
+.chip-remove:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; clip-path: none; }
+.chip-clear { padding: 0; border: 0; background: none; font: 700 13px var(--font-text); color: var(--link); text-decoration: underline; cursor: pointer; }
+.chip-clear:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- lista opisów (dane osoby, firmy, „Mój zakres”) z pustą wartością ----------
+   <dl class="desc"><div><dt>Miasto</dt><dd>Kraków</dd></div><div><dt>Telefon</dt><dd data-empty>nie podano</dd></div></dl> */
+.desc { margin: 0; }
+.desc > div { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-bottom: 2px solid var(--paper); }
+.desc > div:last-child { border-bottom: 0; }
+.desc dt { font: 800 14px/22px var(--font-text); color: var(--ink-2); }
+.desc dd { margin: 0; font: 400 16px/22px var(--font-text); overflow-wrap: anywhere; }
+.desc dd[data-empty], .desc dd.is-empty { color: var(--ink-3); font-style: italic; }
+@media (max-width: 600px) { .desc > div { grid-template-columns: 1fr; } }
+
+/* ---------- wskaźnik liczbowy w wierszu (np. dopasowanie) ----------
+   <span class="score"><span class="score-value">87</span><span class="score-label">dopasowanie</span></span> */
+.score { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.score-value { display: inline-grid; place-items: center; min-width: 40px; height: 28px; padding: 0 6px; box-sizing: border-box; font: 14px/1 var(--font-pixel); color: var(--ink); background: var(--surface); border: var(--frame); }
+.score-label { font: 600 12px var(--font-text); color: var(--ink-3); }
+
+/* ---------- oś procesu (tylko do odczytu: etapy aplikacji, historia) ----------
+   <ol class="timeline"><li class="is-done"><span class="timeline-date">12.11.2026</span><b class="timeline-title">Wysłana</b><p class="timeline-desc">…</p></li>
+   <li aria-current="step">…</li><li class="is-stopped">… <b class="timeline-title">Odrzucona</b>…</li><li>…przyszły…</li></ol> */
+.timeline { position: relative; margin: 0; padding: 0; list-style: none; }
+.timeline li { position: relative; display: grid; gap: 2px; padding: 0 0 18px 28px; }
+.timeline li::before { content: ""; position: absolute; left: 0; top: 4px; width: 12px; height: 12px; box-sizing: border-box; background: var(--surface); border: var(--frame); }
+.timeline li:not(:last-child)::after { content: ""; position: absolute; left: 5px; top: 16px; bottom: 4px; width: 2px; background: var(--line-soft); }
+.timeline li.is-done::before { background: var(--ink); }
+.timeline li.is-done:not(:last-child)::after { background: var(--line); }
+.timeline li[aria-current="step"]::before { background: var(--highlight); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--line); }
+.timeline li.is-stopped::before { background: var(--status-error); border-color: var(--status-error); }
+.timeline li:last-child { padding-bottom: 0; }
+.timeline-date { font: 10px/16px var(--font-pixel); color: var(--ink-3); }
+.timeline-title { font: 800 15px/20px var(--font-text); }
+.timeline li:not(.is-done):not([aria-current]):not(.is-stopped) .timeline-title { color: var(--ink-3); font-weight: 700; }
+.timeline-desc { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.timeline-state { font: 700 12px var(--font-text); color: var(--ink-3); }
+
+/* ---------- spis sekcji strony (kotwice; aktywna pozycja: aria-current="true", ustawia ui-controls.js przy data-toc) ----------
+   <nav class="toc" aria-label="Na tej stronie" data-toc><a href="#opis" aria-current="true">Opis</a><a href="#wymagania">Wymagania</a></nav> */
+.toc { display: flex; flex-direction: column; gap: 2px; }
+.toc a { display: block; padding: 6px 10px; font: 600 14px/20px var(--font-text); color: var(--ink-2); text-decoration: none; border-left: 2px solid var(--line-soft); }
+.toc a:hover { color: var(--ink); border-left-color: var(--ink-3); }
+.toc a[aria-current="true"], .toc a[aria-current="location"] { color: var(--ink); font-weight: 800; border-left-color: var(--ink); background: var(--surface); }
+.toc a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.toc.is-sticky { position: sticky; top: 16px; }
+@media (max-width: 900px) {
+  .toc { flex-direction: row; overflow-x: auto; max-width: 100%; gap: 0; border: var(--frame); background: var(--surface); }
+  .toc a { flex: none; white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent; }
+  .toc a + a { border-left: 2px solid var(--line-soft); }
+  .toc a[aria-current="true"], .toc a[aria-current="location"] { border-bottom-color: var(--ink); }
+  .toc.is-sticky { position: static; }
+}
+
+/* ---------- karta wyboru (radio-karta: wybór osoby, planu, wariantu) ----------
+   <div class="choice-grid" role="radiogroup" aria-labelledby="h"><label class="choice-card"><input type="radio" name="osoba" value="anna">
+   <span class="avatar avatar-xl" …>AK</span><span class="choice-body"><b class="choice-title">Anna</b><span class="choice-desc">…</span></span></label>…</div> */
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.choice-card { position: relative; display: flex; gap: 12px; align-items: flex-start; padding: 14px; cursor: pointer; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); }
+.choice-card input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.choice-card:hover { box-shadow: var(--depth-md); }
+.choice-card:has(input:checked), .choice-card.is-selected, .choice-card[data-checked], .choice-card[data-state="checked"] { border-color: var(--action); box-shadow: var(--depth-md), inset 0 0 0 2px var(--action); }
+.choice-card:has(input:checked)::after, .choice-card.is-selected::after, .choice-card[data-checked]::after, .choice-card[data-state="checked"]::after {
+  content: "✓"; position: absolute; right: -2px; top: -2px; display: grid; place-items: center; width: 24px; height: 24px; font: 900 14px/1 var(--font-text); color: var(--on-action); background: var(--action); }
+.choice-card:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.choice-card:has(input:disabled), .choice-card[data-disabled] { opacity: .6; cursor: not-allowed; box-shadow: none; }
+.choice-body { display: grid; gap: 4px; min-width: 0; }
+.choice-title { font: 800 16px/22px var(--font-text); }
+.choice-desc { font-size: 14px; line-height: 20px; color: var(--ink-2); }
+
+/* ---------- podgląd dokumentu / załącznika ----------
+   <figure class="doc-preview"><figcaption class="doc-preview-head"><span class="icon i-file" aria-hidden="true"></span><span class="doc-preview-name">CV-Anna.pdf</span>
+   <span class="doc-preview-meta">248 KB</span><a class="icon-btn" href="…" download aria-label="Pobierz CV-Anna.pdf"><span class="icon i-download" aria-hidden="true"></span></a></figcaption>
+   <div class="doc-preview-body" tabindex="0" role="region" aria-label="Treść CV-Anna.pdf">…</div></figure> */
+.doc-preview { margin: 0; display: flex; flex-direction: column; min-width: 0; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); }
+.doc-preview-head { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 4px 4px 12px; background: var(--paper); border-bottom: var(--frame); }
+.doc-preview-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 14px var(--font-text); }
+.doc-preview-meta { font: 10px/1 var(--font-pixel); color: var(--ink-3); }
+.doc-preview-body { max-height: 480px; overflow: auto; padding: 20px; font-size: 15px; line-height: 24px; }
+.doc-preview-body:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.doc-preview-body > :first-child { margin-top: 0; }
+.doc-preview-body img, .doc-preview-body iframe { display: block; width: 100%; border: 0; }
+
+/* ---------- mapa: pinezki i legenda (sama mapa pochodzi z biblioteki hosta) ----------
+   <div class="map"><div class="map-canvas">…kafelki biblioteki…<button class="map-pin" type="button" style="left:40%;top:30%" aria-pressed="false" aria-label="Kraków: 12 ofert">12</button></div>
+   <section class="panel map-legend">…</section></div> */
+.map { display: grid; gap: 12px; }
+.map-canvas { position: relative; min-height: 360px; overflow: hidden; background: var(--paper); border: var(--frame); box-shadow: var(--depth-md); }
+.map-pin { position: absolute; display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; box-sizing: border-box; transform: translate(-50%, -100%);
+  font: 10px/1 var(--font-pixel); color: var(--ink); background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); cursor: pointer; }
+.map-pin::after { content: ""; position: absolute; left: calc(50% - 4px); top: 100%; width: 8px; height: 6px; background: var(--line); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.map-pin:hover { box-shadow: var(--depth-md); }
+.map-pin[aria-pressed="true"], .map-pin[aria-current="true"], .map-pin[data-selected] { z-index: 1; color: var(--on-ink); background: var(--ink); }
+.map-pin:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.map-legend .list-value { font-size: 10px; }
+
+/* ---------- szkielet aplikacji z boczną nawigacją (panele kandydata i pracodawcy) ----------
+   <div class="app-shell"><aside class="app-nav"><div class="app-nav-head"><span class="avatar" …>AK</span><span class="app-nav-who"><b>Anna Kowalska</b><span>Kandydatka</span></span>
+   <button class="icon-btn is-boxed nav-toggle" aria-expanded="false" aria-controls="app-menu" aria-label="Menu">…</button></div>
+   <nav id="app-menu" aria-label="Panel" data-collapsible><a href="#/app" aria-current="page"><span class="icon i-dashboard" aria-hidden="true"></span>Przegląd</a>…</nav></aside>
+   <main class="app-main" id="tresc">…</main></div> */
+.app-shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
+.app-nav { position: sticky; top: 0; align-self: start; display: flex; flex-direction: column; gap: 12px; height: 100vh; box-sizing: border-box; padding: 16px 12px; overflow-y: auto; background: var(--surface); border-right: var(--frame); }
+.app-nav-head { display: flex; align-items: center; gap: 10px; padding: 4px 4px 12px; border-bottom: 2px dashed var(--line-soft); }
+.app-nav-who { display: grid; min-width: 0; line-height: 18px; }
+.app-nav-who b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 15px/20px var(--font-text); }
+.app-nav-who span { font-size: 13px; color: var(--ink-3); }
+.app-nav nav { display: flex; flex-direction: column; gap: 2px; }
+.app-nav nav a, .app-nav nav button { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 10px; box-sizing: border-box; width: 100%;
+  font: 700 15px var(--font-text); color: var(--ink); text-align: left; text-decoration: none; background: none; border: 0; cursor: pointer; }
+.app-nav nav a:hover, .app-nav nav button:hover { background: var(--paper); }
+.app-nav nav [aria-current="page"] { background: var(--ink); color: var(--on-ink); }
+.app-nav nav a:focus-visible, .app-nav nav button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.app-nav .nav-sep { margin: 8px 0; border: 0; border-top: 2px dashed var(--line-soft); }
+.app-nav .nav-toggle { margin-left: auto; }
+.app-main { min-width: 0; padding: 24px; }
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .app-nav { position: sticky; z-index: var(--z-sticky); height: auto; padding: 8px 16px; border-right: 0; border-bottom: var(--frame); }
+  .app-nav-head { padding: 0; border-bottom: 0; }
+  .app-nav .nav-toggle { display: inline-grid; }
+  .app-nav nav[data-collapsible] { display: none; padding-top: 8px; border-top: 2px dashed var(--line-soft); }
+  .app-nav nav[data-collapsible].is-open { display: flex; }
+  .app-main { padding: 16px; }
+}
+
+/* ---------- lista wyboru z biblioteki (Base UI, Radix, Headless UI, React Aria) ----------
+   wyzwalacz: <div class="select"><button class="select-trigger" type="button" aria-haspopup="listbox">Kraków</button></div>
+   lista:     <ul class="listbox" role="listbox"><li class="option" role="option" aria-selected="true">Kraków</li>…</ul>
+   stany: wybrana = aria-selected="true" | [data-selected] | [data-state="checked"]; podświetlona = [data-highlighted] | .is-active | :hover */
+.select-trigger { display: flex; align-items: center; width: 100%; height: 40px; padding: 0 40px 0 10px; box-sizing: border-box; font: 400 14px/20px var(--font-text); color: var(--ink); text-align: left;
+  background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); cursor: pointer; }
+.select-trigger:focus-visible, .select-trigger[aria-expanded="true"], .select-trigger[data-popup-open], .select-trigger[data-state="open"] { outline: 3px solid var(--focus); outline-offset: 2px; }
+.select-trigger[data-placeholder] { color: var(--ink-3); }
+.listbox { z-index: var(--z-dropdown); min-width: 200px; max-height: 320px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--surface); border: var(--frame); box-shadow: var(--depth-md); }
+.option { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px 0 30px; position: relative; font: 600 14px var(--font-text); color: var(--ink); cursor: pointer; outline: none; }
+.option[aria-selected="true"]::before, .option[data-selected]::before, .option[data-state="checked"]::before { content: "✓"; position: absolute; left: 10px; font: 900 13px/1 var(--font-text); }
+.option:hover, .option[data-highlighted], .option.is-active, .option:focus-visible { background: var(--ink); color: var(--on-ink); }
+.option[aria-disabled="true"], .option[data-disabled] { color: var(--ink-3); cursor: not-allowed; background: none; }
+
+/* ---------- informacja zwrotna po sukcesie (świętowanie) — liczy się jako głośny element ekranu ----------
+   ppCelebrate(element) z ui-controls.js; przy prefers-reduced-motion nic się nie animuje (zostaje sam komunikat). */
+.celebrate { position: relative; }
+.celebrate-burst { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; pointer-events: none; z-index: var(--z-toast); background: var(--highlight);
+  box-shadow: -40px -32px 0 var(--featured), 36px -40px 0 var(--action), -56px 8px 0 var(--focus-deco), 52px 4px 0 var(--highlight), -24px 40px 0 var(--action), 28px 36px 0 var(--featured), 0 -56px 0 var(--focus-deco), 0 52px 0 var(--highlight);
+  animation: pp-burst 720ms var(--ease-steps) forwards; }
+@keyframes pp-burst {
+  0% { transform: scale(.2); opacity: 1; }
+  70% { transform: scale(1.4); opacity: 1; }
+  100% { transform: scale(1.6) translateY(12px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .celebrate-burst { display: none; } }
 
 /* ---------- tryb wysokiego kontrastu (Windows, forced-colors) ----------
    Przeglądarka usuwa wtedy cienie i tła — ramki i stany rysujemy kolorami systemowymi. */
@@ -1688,20 +1962,93 @@ dialog.drawer .panel-filters h2 { display: none; }
   .progress-fill { forced-color-adjust: none; background: Highlight; }
   .chart svg { forced-color-adjust: none; }
 }
+} /* koniec @layer panel-piksel */
 ```
 
 ### 9.3 Pozostałe pliki
 
-`icons.css` (generowany, ok. 100 KB — nie wklejamy tutaj), `list-controls.js`, `table-sort.js`, `ui-controls.js`, `charts.js` — w `skills/panel-piksel-ui/assets/`.
+`icons.css` (generowany, ok. 130 KB — nie wklejamy tutaj), `base.css` (globalne style elementów, v1.12), `fonts.css` + `fonts/` (fonty lokalnie, v1.12), `tokens.tailwind-v4.css` (adapter, v1.12), `list-controls.js`, `table-sort.js`, `ui-controls.js`, `charts.js` — w `skills/panel-piksel-ui/assets/`.
+
+### 9.4 System w aplikacji z frameworkiem i Tailwind (v1.12)
+
+**Pliki i kolejność:** `fonts.css` → `tokens.css` → `base.css` (opcjonalnie) → `components.css` → `icons.css`. W projekcie z bundlerem (Vite, Next, webpack) kopiuj `assets/` do `src/panel-piksel/` i importuj w pliku wejściowym (pliki przejdą przez bundler: hashe, kolejność względem CSS aplikacji); `public/` tylko dla czystego HTML.
+
+**Warstwy kaskady:** `components.css` i `icons.css` są w `@layer panel-piksel`, `base.css` w `@layer panel-piksel-base`, aliasy starych nazw tokenów w `@layer panel-piksel-legacy`. CSS spoza warstw (style ekranu, kod hosta) wygrywa zawsze — bez `!important`. Z Tailwind v4 zadeklaruj kolejność w pierwszej linii głównego CSS:
+
+```css
+@layer panel-piksel-legacy, theme, base, panel-piksel-base, panel-piksel, components, utilities;
+@import "tailwindcss";
+@import "./panel-piksel/fonts.css";
+@import "./panel-piksel/tokens.css";
+@import "./panel-piksel/base.css";          /* pomiń przy stopniowej migracji */
+@import "./panel-piksel/components.css";
+@import "./panel-piksel/icons.css";
+@import "./panel-piksel/tokens.tailwind-v4.css";
+```
+
+Wtedy preflight Tailwinda < style systemu < klasy narzędziowe: `class="panel mt-6"` zmienia margines. Adapter `tokens.tailwind-v4.css` (`@theme inline`) daje klasy z przedrostkiem `pp-`: `bg-pp-paper`, `text-pp-ink`, `border-pp-line`, `shadow-pp-md`, `font-pp-pixel`, `rounded-pp` — bez nadpisywania nazw hosta. Tailwind v3: te same wartości w `theme.extend` (`colors.pp`, `boxShadow['pp-md']`, `fontFamily['pp-pixel']`, `borderRadius.pp: 0`).
+
+**Stopniowa migracja:** pomiń `base.css` i dodaj `class="pp-root"` do migrowanego kontenera (tło, kolor, font, `fieldset`/`legend` tylko w nim). Reszta strony hosta zostaje bez zmian.
+
+**Kolizje nazw (tokeny przemianowane w v1.12, stare nazwy działają jako aliasy do 2.0):**
+
+| Stara nazwa | Kto jej używa inaczej | Nowa nazwa w systemie |
+|---|---|---|
+| `--border` (cała ramka) | shadcn / Tailwind: kolor ramki (`border-border`) | `--frame` |
+| `--shadow-sm/md/lg` | Tailwind v4: klucze `shadow-sm/md/lg` (rozmyte cienie) | `--depth-sm/md/lg` |
+| `--font-sans` | Tailwind v4: klucz `font-sans` | `--font-text` |
+| `--chart-1…4` | shadcn: kolory wykresów `--chart-1…5` | `--chart-cat-1…4` |
+
+**Klasy, które warto sprawdzić pod kątem kolizji przed migracją:** `.card`, `.panel`, `.list`, `.field`, `.tabs`, `.table`, `.select`, `.menu`, `.modal`, `.drawer`, `.empty`, `.section`, `.container`, `.badge`, `.chip`, `.sr-only` (Tailwind ma własną — zachowanie identyczne). Jeśli host używa tej samej nazwy w innym znaczeniu, przemianuj klasę hosta albo ogranicz system do `.pp-root`.
+
+### 9.5 Zachowanie w aplikacji SPA — kontrakty stanów (v1.12)
+
+Skrypty systemu są dla statycznego HTML. W React/Vue/Svelte **zachowanie realizuje aplikacja**, a system daje wygląd przez atrybuty — ten sam wygląd i ta sama dostępność bez skryptów systemu (decyzja 2026-12-02, §0.6a).
+
+| Komponent | Stan | Atrybut ARIA (wzorzec) | Odpowiednik z bibliotek headless (też obsługiwany w CSS) |
+|---|---|---|---|
+| Zakładki z panelami | wybrana | `role="tab"` + `aria-selected="true"` | `[data-selected]`, `[data-state="active"]` |
+| Sortowanie / grupa przełączników | wybrana opcja | `aria-pressed="true"` | — |
+| Przełącznik widoku / nawigacja | bieżąca strona | `aria-current="page"` | — |
+| Przycisk | zablokowany | `aria-disabled="true"` + `aria-describedby` (powód) | `[data-disabled]` |
+| Przełącznik `.switch` | włączony | `role="switch"` + `aria-checked="true"` | `[data-checked]`, `[data-state="checked"]` |
+| Karta wyboru | wybrana | `input:checked` | `.is-selected`, `[data-checked]`, `[data-state="checked"]` |
+| Menu / lista wyboru | otwarta | `aria-expanded="true"` na wyzwalaczu | `[data-popup-open]`, `[data-state="open"]` |
+| Pozycja menu / opcja | podświetlona / wybrana | `:focus-visible` / `aria-selected="true"` | `[data-highlighted]` / `[data-selected]` |
+| Okno, szuflada | otwarte | `<dialog open>` | `.modal:not(dialog)` + `.modal-backdrop`, `[data-open]` |
+| Zwijana nawigacja | rozwinięta | `aria-expanded="true"` + `.is-open` na `nav[data-collapsible]` | — |
+| Wiersz tabeli | zaznaczony | `aria-selected="true"` na `<tr>` | — |
+| Kolumna | sortowana | `aria-sort` na `<th>` | — |
+| Pole | błąd | `aria-invalid="true"` + `.field.is-error` + `.field-error` | — |
+| Oś procesu | bieżący etap | `aria-current="step"` | — |
+| Spis sekcji | sekcja w widoku | `aria-current="true"` | — |
+
+**Skrypty systemu w SPA:**
+
+| Skrypt / funkcja | W SPA | Uwagi |
+|---|---|---|
+| `ppToast`, `ppProgress`, `ppCelebrate` | bezpieczne | tworzą własne elementy poza drzewem frameworka |
+| `charts.js` (`ppCharts.initAll(el)` / `destroy(el)`) | bezpieczne | rysuje SVG w `figure.chart`, której framework nie zmienia po renderze |
+| `table-sort.js` | tylko tabele statyczne | tabela renderowana przez framework → sortuj dane w aplikacji, `aria-sort` + `.sort` ustawia komponent |
+| `list-controls.js` | **nie** dla list renderowanych przez framework | zmienia kolejność i widoczność elementów — framework je nadpisze. Filtry i sortowanie w stanie aplikacji / adresie URL |
+| `ui-controls.js` | ostrożnie | przenosi formularz do szuflady i ustawia atrybuty poza stanem komponentu; w SPA użyj komponentów biblioteki ze stylami z tabeli wyżej |
+
+Każdy skrypt ma `initAll(root)` (idempotentne) i `destroy(root)` (v1.12: zdejmuje nasłuchy i znaczniki; zmian w DOM nie cofa): w React `useEffect(() => { ppUi.initAll(ref.current); return () => ppUi.destroy(ref.current); }, [])`.
+
+**Kontrola ekranów SPA:** `render_check.py --url` (lub `--routes trasy.txt`) sterujący Chrome w jednej karcie i `check_screen.py --url` na wyrenderowanym DOM; przy migracji zapisz wynik bazowy (`--json`) i porównuj (`--baseline`), a szum hosta wytnij `--ignore-selector` / `--ignore-file`. Analityka i eksperymenty: zachowaj atrybuty i elementy, na których opierają się pomiary (np. `IntersectionObserver` „widoczne ≥ 1 s”); jeśli trwa test A/B, uzgodnij termin migracji z właścicielem eksperymentu — zmiana wysokości paneli zmienia wyniki.
 
 ---
 
 ## 10. Czego nie robić
 
+- **(v1.12)** Nie używaj starych nazw tokenów `--border`, `--shadow-sm/md/lg`, `--font-sans`, `--chart-1…4` w nowych ekranach (kolidują z Tailwind v4 i shadcn) — `--frame`, `--depth-*`, `--font-text`, `--chart-cat-*`. `check_screen.py` ostrzega.
+- **(v1.12)** Nie uruchamiaj `list-controls.js` na listach renderowanych przez React/Vue/Svelte — framework nadpisze zmiany (§9.5).
+- **(v1.12)** Nie ładuj fontów z Google Fonts w produkcie bez zgody na przekazanie IP — użyj `fonts.css`.
+
 | Nie | Zamiast |
 |---|---|
 | `border-radius` na czymkolwiek | proste rogi / `--notch` |
-| Rozmyte cienie (`box-shadow: 0 4px 12px …`) | `--shadow-sm/md/lg` |
+| Rozmyte cienie (`box-shadow: 0 4px 12px …`) | `--depth-sm/md/lg` |
 | Ramki 1 px lub 4 px | 2 px |
 | Akapity w Press Start 2P | Archivo |
 | Żółte przyciski | `--highlight` tylko dla „Nowa” / wyróżnień |
@@ -1727,7 +2074,7 @@ dialog.drawer .panel-filters h2 { display: none; }
 | Walidacja w trakcie pisania, czerwone pola od razu po wejściu na stronę | błąd po opuszczeniu pola lub przy wysłaniu (§6.18) |
 | Natywne dymki przeglądarki przy `required` | `<form data-validate>` |
 | Wykres z dwiema osiami Y, kołowy z 8 kawałkami, liczba przy każdym słupku | dwa wykresy; `segments` do 4 części; podpisy przy maksimum i ostatniej |
-| Kolory statusów jako kolory serii wykresu | `--chart-1…4` |
+| Kolory statusów jako kolory serii wykresu | `--chart-cat-1…4` |
 | Spinner w kółko przy każdej akcji | tabela czasów w §6.20 |
 
 ---
@@ -1744,6 +2091,7 @@ dialog.drawer .panel-filters h2 { display: none; }
 
 | Wersja | Data | Zmiana |
 |---|---|---|
+| 1.12.0 | 2026-12-02 | Raport z próby migracji aplikacji React (DoRoboty.ai): **narzędzia** — `render_check.py` czyta wynik tylko z `<pre id="out">` i zgłasza niedokończony audyt zamiast wyjątku, test fontów odróżnia „niezadeklarowany” od „załadowany”, tryb `--url`/`--routes`/`--wait` dla aplikacji SPA (Chrome DevTools Protocol, ta sama karta), `--max`; `check_screen.py` — `--url`, pomija `--tw-*` i kolory przezroczyste, `--ignore-selector`, `--ignore-file`, `--json`, `--baseline`. **Integracja** — warstwy `@layer` (`panel-piksel`, `panel-piksel-base`, `panel-piksel-legacy`), `base.css` + `.pp-root`, tokeny bez kolizji z Tailwind v4/shadcn (`--frame`, `--depth-*`, `--font-text`, `--chart-cat-*`; stare nazwy jako aliasy do 2.0), adapter `tokens.tailwind-v4.css`, kontrakty stanów i odpowiedniki `data-*` (§9.5), `destroy(root)` we wszystkich skryptach, nakładki bez `<dialog>`, lista wyboru z biblioteki, fonty lokalnie (`fonts.css`, OFL). **Komponenty (testowe)** — szkielet aplikacji, oś procesu, przycisk niszczący, usuwalny chip filtra, spis sekcji, karta wyboru, znacznik statusu, lista opisów, wskaźnik liczbowy, podgląd dokumentu, pinezki mapy, link „Przejdź do treści”, świętowanie po sukcesie; 13 ikon. **Decyzje** — §0.6a (ilustracje nie-pikselowe, `.search-main` bez cienia, tryb zachowania po stronie aplikacji, użycie komponentów testowych, tryb ciemny w migracji). |
 | 1.11.0 | 2026-11-10 | Kandydaci z testów skilla (iteracja 2), decyzje właściciela: przyjęte jako testowe kod kraju `.cc` (§6.11), wyszukiwarka z listą wyboru `.search-main.has-select` (§6.11), pionowa karta produktu `.card-vertical` + `.card-art` + `.card-price` (§6.6); saldo w nagłówku jako złożenie z `.badge-seg` (§6.24), bez klasy `.wallet`. **Poprawka:** usunięty własny cień pola w `.search-main` (dawał podwójny, schodkowy cień obok listy wyboru i przycisku). Porównanie: `docs/kandydaci.html`. |
 | 1.10.0 | 2026-11-10 | Decyzje właściciela: paleta wykresów bez kolorów pakietów i statusów (`--chart-1…4` = terakota, morski, malinowy, zielony; nowy `--chart-single` dla jednej serii); przyjęte jako testowe: wiersz meta karty `.card-meta`, liczba przy opcji filtra `.opt-n` liczona automatycznie przez `list-controls.js`, zakres `.range` z błędem „Od > Do”; koszyk jako złożenie z istniejących klocków (§6.23), ekran sklepu przebudowany. |
 | 1.9.1 | 2026-11-10 | Właściciel systemu: Konrad Kosiorek. Skrócone kwoty w wierszach list zapisujemy „18–24 tys.” zamiast „18–24K” (decyzja właściciela; dotyczy też osi wykresów ≥ 10 000). |

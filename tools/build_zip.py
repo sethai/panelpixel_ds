@@ -33,21 +33,24 @@ Właściciel systemu: Konrad Kosiorek. Źródło prawdy: `design.md`.
 |---|---|
 | `design.md` | Pełna specyfikacja: zarządzanie (§0), zasady, tokeny, komponenty i wzorce (§6), treści (§6A), dostępność (§8), kod (§9), historia zmian (§12) |
 | `panel-piksel/` | Kod systemu — kopiujesz do projektu bez zmian |
-| `panel-piksel/tokens.css`, `components.css`, `icons.css` | Style (tokeny, komponenty, ikony) |
+| `panel-piksel/fonts.css` + `fonts/` | Fonty lokalnie (Archivo, Press Start 2P, licencja OFL) — bez Google Fonts |
+| `panel-piksel/tokens.css`, `base.css`, `components.css`, `icons.css` | Style (tokeny, globalne style elementów — opcjonalnie, komponenty, ikony) w warstwach `@layer` |
+| `panel-piksel/tokens.tailwind-v4.css` | Adapter Tailwind v4 (`bg-pp-paper`, `shadow-pp-md`, `font-pp-pixel`…) — design.md §9.4 |
 | `panel-piksel/list-controls.js`, `table-sort.js`, `ui-controls.js`, `charts.js` | Zachowanie: listy i filtry, sortowanie tabel, formularze i nakładki, wykresy — bez zależności |
 | `panel-piksel/tokens.json` | Tokeny w formacie W3C Design Tokens (Tokens Studio dla Figmy, Style Dictionary) |
 | `panel-piksel/components.json` | Rejestr komponentów ze statusami (stabilny / testowy / wycofywany) |
 | `panel-piksel/icons/` | Ikony jako pojedyncze pliki SVG |
 | `panel-piksel/starter.html` | Szablon nowej strony |
 | `examples/` | Działające przykłady: wszystkie komponenty i stany, wzorce, galeria ikon — otwórz w przeglądarce |
-| `docs/panel-piksel-komponenty-v2.html` | Dokumentacja dla designerów: 29 kart rodzin (jeden plik, działa offline) |
+| `docs/panel-piksel-komponenty-v2.html` | Dokumentacja dla designerów: 31 kart rodzin (jeden plik, działa offline) |
 | `skill/panel-piksel-ui/` | Skill dla Claude Code: agent buduje ekrany z tych klocków i sprawdza je skryptami |
 
 ## Szybki start (HTML)
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./panel-piksel/fonts.css">
 <link rel="stylesheet" href="./panel-piksel/tokens.css">
+<link rel="stylesheet" href="./panel-piksel/base.css">
 <link rel="stylesheet" href="./panel-piksel/components.css">
 <link rel="stylesheet" href="./panel-piksel/icons.css">
 <!-- skrypty tylko gdy ekran ich potrzebuje -->
@@ -58,6 +61,7 @@ Właściciel systemu: Konrad Kosiorek. Źródło prawdy: `design.md`.
 ```
 
 Tryb ciemny: `<html data-theme="dark">` albo `data-theme="auto"` (wg ustawień systemu).
+React / Vue / Tailwind v4: kolejność warstw, adapter, stopniowa migracja (`.pp-root`) i kontrakty stanów — `design.md` §9.4–9.5.
 Zasady, których pilnujemy: ramka 2 px, tylko twarde cienie 2/4/6 px, jeden kolor akcji, jeden „głośny” element na ekran,
 pixel-font tylko dla liczb i krótkich etykiet, stany nie zmieniają rozmiaru, wszystko co wygląda na klikalne — działa.
 
@@ -73,7 +77,7 @@ Potem poproś np. „zbuduj ekran listy ofert w stylu Panel & Piksel”. Skill m
 
 ## Wersje i zmiany
 
-Semver w `VERSION`: poprawka (1.11.x) · nowy element lub wycofanie (1.x) · usunięcie wycofanego elementu (x.0).
+Semver w `VERSION`: poprawka (1.12.x) · nowy element lub wycofanie (1.x) · usunięcie wycofanego elementu (x.0).
 Wycofane elementy działają do następnej wersji głównej, a `check_screen.py` podaje zamiennik. Nowe komponenty zgłaszaj
 według `design.md` §0.5 — decyduje właściciel systemu.
 

@@ -565,5 +565,23 @@
     "viewport": 1280,
     "state": "po interakcji: (()=>{const i=document.getElementById('f-cv');const dt=new DataTransfer();dt.ite",
     "crop": "docs/evidence/form-controls.png"
+  },
+  {
+    "id": "app-panels",
+    "source": "S20",
+    "file": "skills/panel-piksel-ui/examples/komponenty.html",
+    "selector": "#aplikacja",
+    "viewport": 1280,
+    "state": "domyślny (tryb jasny)",
+    "crop": "docs/evidence/app-panels.png"
+  },
+  {
+    "id": "app-panels-dark",
+    "source": "S20",
+    "file": "skills/panel-piksel-ui/examples/komponenty.html",
+    "selector": "#aplikacja",
+    "viewport": 1280,
+    "state": "tryb ciemny: data-theme=\"dark\"",
+    "crop": "docs/evidence/app-panels-dark.png"
   }
 ]

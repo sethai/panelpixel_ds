@@ -5,11 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>PikselPraca · Oferty pracy w IT i gamedevie</title>
   <meta name="description" content="Oferty pracy z widełkami w IT i gamedevie. 4 812 ogłoszeń, 1 236 firm, nowe oferty codziennie.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
   <!-- System Panel & Piksel — nie edytuj tych plików -->
+  <link rel="stylesheet" href="./panel-piksel/fonts.css">
   <link rel="stylesheet" href="./panel-piksel/tokens.css">
+  <link rel="stylesheet" href="./panel-piksel/base.css">
   <link rel="stylesheet" href="./panel-piksel/components.css">
   <!-- Style tego ekranu: tylko układ i drobne dopasowania, wyłącznie z tokenami var(--…) -->
   <style id="screen">
@@ -45,7 +44,7 @@
 
     /* jak to działa */
     .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; margin: 0; padding: 0; list-style: none; }
-    .step h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font: 900 18px/28px var(--font-sans); letter-spacing: -.45px; }
+    .step h3 { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; font: 900 18px/28px var(--font-text); letter-spacing: -.45px; }
     .step p { margin: 0; color: var(--ink-2); }
 
     /* pracodawcy */
@@ -73,7 +72,7 @@
   </style>
 </head>
 <body class="bg-dots">
-  <a class="sr-only" href="#tresc">Przejdź do treści</a>
+  <a class="skip-link" href="#tresc">Przejdź do treści</a>
 
   <header class="site-header">
     <div class="container">

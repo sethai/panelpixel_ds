@@ -4,27 +4,28 @@
 
 Retro-pikselowy design system dla **katalogów, list ofert, tabel, rankingów i sklepów**. Białe panele z czarną ramką 2 px i twardym cieniem, gęste numerowane listy, czytelny tekst w Archivo, a piksel (Press Start 2P) tam, gdzie się patrzy, a nie czyta: w liczbach, kwotach, rangach i licznikach. Paleta SNES (Jehkoba32) z akcentami NES.
 
-Wersja: **1.11.0** (plik `skills/panel-piksel-ui/VERSION`) · właściciel: Konrad Kosiorek · licencja fontów: OFL (Google Fonts)
+Wersja: **1.12.0** (plik `skills/panel-piksel-ui/VERSION`) · właściciel: Konrad Kosiorek · licencja fontów: OFL (Google Fonts)
 
 ## Co jest w środku
 
 | | |
 |---|---|
 | **Specyfikacja** | [`design.md`](design.md) — jedno źródło prawdy: esencja i 10 zasad, kolor, typografia, przestrzeń, ikony, komponenty (§6), treści (§6A), wzorce ekranów, dostępność, gotowy kod (§9), „czego nie robić”, historia zmian |
-| **Kod systemu** | [`skills/panel-piksel-ui/assets/`](skills/panel-piksel-ui/assets) — `tokens.css`, `components.css`, `icons.css` (86 ikon SVG), skrypty `list-controls.js`, `table-sort.js`, `ui-controls.js`, `charts.js`, szablon `starter.html`, tokeny W3C `tokens.json`, rejestr komponentów `components.json` |
+| **Kod systemu** | [`skills/panel-piksel-ui/assets/`](skills/panel-piksel-ui/assets) — `fonts.css` (fonty lokalnie, OFL), `tokens.css`, `base.css`, `components.css`, `icons.css` (52 ikony interfejsu + kolorowe wersje i 12 przedmiotów, SVG), adapter Tailwind v4 `tokens.tailwind-v4.css`, skrypty `list-controls.js`, `table-sort.js`, `ui-controls.js`, `charts.js`, szablon `starter.html`, tokeny W3C `tokens.json`, rejestr komponentów `components.json` |
 | **Przykłady na żywo** | [`skills/panel-piksel-ui/examples/`](skills/panel-piksel-ui/examples) — wszystkie komponenty, warianty i stany (jasny i ciemny), wzorce, galeria ikon |
 | **Skill dla agentów** | [`skills/panel-piksel-ui/`](skills/panel-piksel-ui) — skill Claude Code, który buduje ekrany i migruje istniejące strony na Panel & Piksel; testy w `evals/` |
-| **Dokumentacja dla designerów** | [`docs/panel-piksel-komponenty-v2.html`](docs/panel-piksel-komponenty-v2.html) — 29 kart rodzin komponentów z anatomią, wariantami, tokenami i dostępnością |
+| **Dokumentacja dla designerów** | [`docs/panel-piksel-komponenty-v2.html`](docs/panel-piksel-komponenty-v2.html) — 31 kart rodzin komponentów z anatomią, wariantami, tokenami i dostępnością |
 | **Strona dokumentacji** | [`site/`](site) — statyczna strona w stylu IBM Carbon, gotowa do Cloudflare Pages ([CLOUDFLARE.md](CLOUDFLARE.md)) |
 | **Badania** | `research/` — studium kierunku, porównanie palet, moodboard; tylko lokalnie u właściciela (zawierają zrzuty cudzych stron), poza repozytorium |
 
-Rejestr: 21 komponentów stabilnych, 21 testowych, 4 wycofywane — tabela w `design.md` §0.1.
+Rejestr: 21 komponentów stabilnych, 38 testowych, 5 wycofywanych — tabela w `design.md` §0.1.
 
 ## Szybki start — użyj systemu na swojej stronie
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;0,900;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="panel-piksel/fonts.css">
 <link rel="stylesheet" href="panel-piksel/tokens.css">
+<link rel="stylesheet" href="panel-piksel/base.css">
 <link rel="stylesheet" href="panel-piksel/components.css">
 <link rel="stylesheet" href="panel-piksel/icons.css">
 
@@ -40,6 +41,8 @@ Rejestr: 21 komponentów stabilnych, 21 testowych, 4 wycofywane — tabela w `de
 Najprościej: pobierz paczkę `panel-piksel-<wersja>.zip` (ze strony dokumentacji → „Pobierz” albo zbuduj ją — niżej), skopiuj `panel-piksel/` do projektu i zacznij od `panel-piksel/starter.html`. Nie edytuj plików systemu — style ekranu dopisuj osobno, tylko przez tokeny `var(--…)`.
 
 **Tryb ciemny:** `<html data-theme="dark">` (albo `auto`).
+
+**React, Vue, Tailwind v4, shadcn:** style systemu są w warstwach `@layer` (klasy narzędziowe hosta wygrywają), tokeny nie kolidują z Tailwind/shadcn (`--frame`, `--depth-*`, `--font-text`, `--chart-cat-*`), jest adapter `tokens.tailwind-v4.css`, migracja strona po stronie przez `class="pp-root"` i tabela kontraktów stanów (ARIA + odpowiedniki `data-*` z bibliotek headless) — `design.md` §9.4–9.5. Kontrola ekranów aplikacji SPA: `render_check.py --url` i `check_screen.py --url --baseline`.
 
 ## Z agentem (Claude Code)
 

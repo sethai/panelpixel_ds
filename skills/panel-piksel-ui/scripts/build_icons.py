@@ -489,6 +489,176 @@ MONO = {
 .#..####..#.
 ..########..
 ...######...""",
+# --- v1.12: aplikacje i panele (raport migracji DoRoboty.ai) ---
+'bookmark': """
+............
+..########..
+..########..
+..########..
+..########..
+..########..
+..########..
+..########..
+..###..###..
+..##....##..
+..#......#..
+............""",
+'briefcase': """
+............
+....####....
+...##..##...
+.##########.
+.##########.
+.##......##.
+.####..####.
+.##..##..##.
+.##......##.
+.##......##.
+.##########.
+............""",
+'users': """
+............
+..###...##..
+.#####.####.
+.#####.####.
+..###...##..
+............
+.#####..###.
+#######.####
+#######.####
+#######.####
+............
+............""",
+'building': """
+............
+..########..
+..########..
+..#..##..#..
+..########..
+..#..##..#..
+..########..
+..#..##..#..
+..########..
+..###..###..
+.####..####.
+............""",
+'settings': """
+............
+.....##.....
+..#.####.#..
+..########..
+...##..##...
+.###....###.
+.###....###.
+...##..##...
+..########..
+..#.####.#..
+.....##.....
+............""",
+'dashboard': """
+............
+.####.#####.
+.####.#####.
+.####.#####.
+.####.......
+.####.#####.
+......#####.
+.####.#####.
+.####.#####.
+.####.#####.
+............
+............""",
+'logout': """
+............
+.#####......
+.##..#......
+.##..#...#..
+.##..#...##.
+.##..#######
+.##..#######
+.##..#...##.
+.##..#...#..
+.##..#......
+.#####......
+............""",
+'file': """
+............
+..######....
+..##.####...
+..##..####..
+..##....##..
+..##....##..
+..##....##..
+..##....##..
+..##....##..
+..########..
+..########..
+............""",
+'monitor': """
+............
+.##########.
+.##########.
+.##......##.
+.##......##.
+.##......##.
+.##########.
+.##########.
+.....##.....
+....####....
+...######...
+............""",
+'arrow-right': """
+............
+......#.....
+......##....
+......###...
+.#########..
+.##########.
+.##########.
+.#########..
+......###...
+......##....
+......#.....
+............""",
+'refresh': """
+............
+...#####.#..
+..##...####.
+.##.....###.
+.##....####.
+.##.........
+.........##.
+.####....##.
+.###.....##.
+.####...##..
+.#.#####....
+............""",
+'map': """
+............
+.##..##..##.
+.#####.#####
+.##.##.##.##
+.##.##.##.##
+.##.##.##.##
+.##.##.##.##
+.##.##.##.##
+#####.#####.
+.##..##..##.
+............
+............""",
+'bot': """
+.....##.....
+.....##.....
+..########..
+.##########.
+.##..##..##.
+.##..##..##.
+.##########.
+.###....###.
+.##########.
+..########..
+...##..##...
+............""",
 }
 # pochodne
 def _rot(art, mode):
@@ -713,6 +883,8 @@ TINT = {
     'external': BLUE, 'eye': BLUE, 'lock': SLATE, 'list': SLATE, 'grid': SLATE, 'home': PLUM, 'user': BLUE,
     'mail': BLUE, 'bell': GOLD, 'pin': RED, 'calendar': PLUM, 'hourglass': GOLD, 'cart': GREEN,
     'heart-outline': RED, 'info': BLUE, 'success': GREEN, 'warning': ORANGE, 'error': RED,
+    'bookmark': GOLD, 'briefcase': PLUM, 'users': BLUE, 'building': SLATE, 'settings': SLATE, 'dashboard': PURPLE,
+    'logout': RED, 'file': BLUE, 'monitor': SLATE, 'arrow-right': GREEN, 'refresh': GREEN, 'map': GREEN, 'bot': PURPLE,
 }
 SHADOW = '#00021C'
 SHADOW_DARK = '#000000'
@@ -731,14 +903,18 @@ PL = {'search': 'szukaj', 'close': 'zamknij', 'chevron-right': 'dalej', 'chevron
       'trash': 'usuń', 'upload': 'wgraj', 'download': 'pobierz', 'external': 'link zewn.', 'eye': 'podgląd', 'lock': 'blokada', 'user': 'konto',
       'home': 'start', 'mail': 'wiadomość', 'bell': 'powiadomienia', 'pin': 'lokalizacja', 'hourglass': 'czas / dodano', 'calendar': 'data',
       'cart': 'koszyk', 'list': 'widok listy', 'grid': 'widok siatki', 'heart': 'zapisano', 'heart-outline': 'zapisz', 'star': 'polecane',
-      'coin': 'widełki / cena', 'trophy': 'ranking', 'info': 'informacja', 'success': 'sukces', 'warning': 'ostrzeżenie', 'error': 'błąd'}
+      'coin': 'widełki / cena', 'trophy': 'ranking', 'info': 'informacja', 'success': 'sukces', 'warning': 'ostrzeżenie', 'error': 'błąd',
+      'bookmark': 'zapisz na później', 'briefcase': 'oferty / praca', 'users': 'kandydaci / zespół', 'building': 'firma / organizacja',
+      'settings': 'ustawienia', 'dashboard': 'przegląd', 'logout': 'wyloguj / zmień osobę', 'file': 'dokument / aplikacja',
+      'monitor': 'praca zdalna', 'arrow-right': 'przejdź (akcja)', 'refresh': 'odśwież / ponów', 'map': 'widok mapy', 'bot': 'asystent / znak marki'}
 PL_ITEMS = {'coin': 'moneta — cena, widełki', 'heart': 'serce — zapisane', 'star': 'gwiazda — polecane', 'gem': 'klejnot — pakiet',
             'trophy': 'puchar — ranking', 'potion': 'mikstura — przedmiot sklepu', 'chest': 'skrzynia — nagroda, oferta specjalna',
             'key': 'klucz — dostęp, logowanie', 'scroll': 'zwój — CV, dokument', 'shield': 'tarcza — weryfikacja, bezpieczeństwo',
             'sword': 'miecz — przedmiot sklepu', 'flag': 'flaga — punkt kontrolny, cel'}
 ORDER = ['search', 'close', 'menu', 'more', 'filter', 'sort', 'chevron-left', 'chevron-right', 'chevron-up', 'chevron-down', 'plus', 'minus',
          'check', 'edit', 'trash', 'upload', 'download', 'external', 'eye', 'lock', 'list', 'grid', 'home', 'user', 'mail', 'bell', 'pin',
-         'calendar', 'hourglass', 'cart', 'heart-outline', 'heart', 'star', 'coin', 'trophy', 'info', 'success', 'warning', 'error']
+         'calendar', 'hourglass', 'cart', 'heart-outline', 'heart', 'star', 'coin', 'trophy', 'info', 'success', 'warning', 'error',
+         'bookmark', 'briefcase', 'users', 'building', 'settings', 'dashboard', 'logout', 'file', 'monitor', 'arrow-right', 'refresh', 'map', 'bot']
 
 
 def gallery(tinted):
@@ -752,18 +928,19 @@ def gallery(tinted):
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ikony · Panel i Piksel</title>
-  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/fonts.css">
   <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/base.css">
   <link rel="stylesheet" href="../assets/components.css">
   <link rel="stylesheet" href="../assets/icons.css">
   <!-- Strona wygenerowana przez scripts/build_icons.py — nie edytuj ręcznie -->
   <style id="screen">
     .ico-grid {{ display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }}
-    .ico-grid li {{ display: grid; justify-items: start; gap: 6px; padding: 12px; background: var(--surface); border: var(--border); box-shadow: var(--shadow-sm); font-size: 13px; color: var(--ink-2); }}
+    .ico-grid li {{ display: grid; justify-items: start; gap: 6px; padding: 12px; background: var(--surface); border: var(--frame); box-shadow: var(--depth-sm); font-size: 13px; color: var(--ink-2); }}
     .ico-grid code {{ font: 12px ui-monospace, Menlo, monospace; color: var(--ink); }}
     .sizes {{ display: flex; flex-wrap: wrap; gap: 20px; align-items: end; }}
-    .ex {{ margin: 40px 0 0; padding-top: 24px; border-top: var(--border); }}
-    .ex > h2 {{ margin: 0 0 4px; font: 900 18px/28px var(--font-sans); }}
+    .ex {{ margin: 40px 0 0; padding-top: 24px; border-top: var(--frame); }}
+    .ex > h2 {{ margin: 0 0 4px; font: 900 18px/28px var(--font-text); }}
     .ex > p {{ margin: 0 0 16px; max-width: 76ch; color: var(--ink-2); font-size: 14px; }}
     .theme-switch {{ margin-left: auto; }}
     .demo-row {{ display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }}
@@ -825,11 +1002,13 @@ document.querySelectorAll('[data-theme-set]').forEach(function (b, _, all) {{ b.
 def main():
     os.makedirs(os.path.join(ASSETS, 'icons'), exist_ok=True)
     assert set(ORDER) == set(MONO), set(ORDER) ^ set(MONO)
-    css = ['/* Panel & Piksel — ikony pikselowe v1.1 (wygenerowane: scripts/build_icons.py — nie edytuj ręcznie)',
+    css = ['/* Panel & Piksel — ikony pikselowe v1.2 (wygenerowane: scripts/build_icons.py — nie edytuj ręcznie)',
            ' * UI:        <span class="icon i-search" aria-hidden="true"></span>  — kolor = currentColor',
            ' * Kolorowe:  <span class="sprite s-search" aria-hidden="true"></span> — ta sama ikona w kolorze z cieniem 1 px',
            ' * Przedmiot: <span class="sprite s-coin" aria-hidden="true"></span>  — ręcznie rysowany przedmiot z gry',
-           ' * Rozmiary tylko całkowite: .icon-sm 12 px, domyślnie 24 px, .icon-lg 36 px, .icon-xl 48 px (to samo dla .sprite). */',
+           ' * Rozmiary tylko całkowite: .icon-sm 12 px, domyślnie 24 px, .icon-lg 36 px, .icon-xl 48 px (to samo dla .sprite).',
+           ' * v1.12: w warstwie @layer panel-piksel (jak components.css). */',
+           '@layer panel-piksel {',
            '.icon { display: inline-block; flex: none; width: 24px; height: 24px; vertical-align: middle; background-color: currentColor;',
            '  -webkit-mask: var(--i) center / 100% 100% no-repeat; mask: var(--i) center / 100% 100% no-repeat; forced-color-adjust: none; }',
            '.sprite { display: inline-block; flex: none; width: 24px; height: 24px; vertical-align: middle; background: var(--s) center / 100% 100% no-repeat; }',
@@ -859,7 +1038,7 @@ def main():
     css.append('[data-theme="dark"] ' + '\n[data-theme="dark"] '.join(dark_rules))
     css.append('@media (prefers-color-scheme: dark) {\n  [data-theme="auto"] ' + '\n  [data-theme="auto"] '.join(dark_rules) + '\n}')
     css.append('@media (forced-colors: active) { .sprite { forced-color-adjust: none; } }')
-    open(os.path.join(ASSETS, 'icons.css'), 'w').write('\n'.join(css) + '\n')
+    open(os.path.join(ASSETS, 'icons.css'), 'w').write('\n'.join(css) + '\n} /* koniec @layer panel-piksel */\n')
     open(os.path.join(HERE, '..', 'examples', 'ikony.html'), 'w').write(gallery(tinted))
     print(f'{len(MONO)} ikon UI, {len(tinted)} kolorowych wersji, {len(ITEMS)} przedmiotów → assets/icons.css, assets/icons/, examples/ikony.html')
 

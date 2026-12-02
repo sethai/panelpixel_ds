@@ -1,16 +1,31 @@
 #!/usr/bin/env python3
-"""Statyczna kontrola ekranu HTML pod kątem zasad Panel & Piksel.
+r"""Statyczna kontrola ekranu HTML pod kątem zasad Panel & Piksel.
 
 Użycie:  python3 check_screen.py ekran.html [kolejny.html ...]
-Wynik:   lista ERROR / WARN; kod wyjścia 1, jeśli jest choć jeden ERROR.
+         python3 check_screen.py --url http://127.0.0.1:5173/#/oferty [--url …] [--routes trasy.txt]
+Opcje:   --ignore-selector REGEX  pomiń reguły CSS, których selektor pasuje (np. '^\.legacy-|#app-old')
+         --ignore-file REGEX      pomiń arkusze, których adres pasuje (np. 'vendor|shadcn')
+         --json raport.json       zapisz wynik (do porównania w migracji)
+         --baseline raport.json   pokaż tylko NOWE i NAPRAWIONE uwagi względem wcześniejszego wyniku
+Wynik:   lista ERROR / WARN; kod wyjścia 1, jeśli jest choć jeden ERROR (z --baseline: choć jeden NOWY ERROR).
+
+Tryb --url (aplikacje SPA): Chrome renderuje adres z uruchomionymi skryptami, a sprawdzany jest
+wyrenderowany DOM i arkusze z tego samego serwera. Wewnętrzne zmienne Tailwinda (--tw-*) i kolory
+w pełni przezroczyste są pomijane.
 
 Sprawdza tylko to, co da się sprawdzić bez przeglądarki. Nie zastępuje
 obejrzenia renderu w 1280 px i 390 px.
 """
 import hashlib
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import urllib.parse
+import urllib.request
 from html.parser import HTMLParser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +39,7 @@ NES_ACCENTS = "0000BC F8B800 BCBCBC E45C10 AC7C00 6844FC 0078F8 7C7C7C".split()
 EXTRA = "FFFFFF FFF F8F6EC EAFBC8 000 000000".split()
 ALLOWED = {c.upper() for c in SNES + NES_ACCENTS + EXTRA}
 
-FONT_OK = re.compile(r'(var\(--font-(sans|pixel)\)|archivo|press start 2p|inherit|system-ui|ui-monospace|monospace|sans-serif)', re.I)
+FONT_OK = re.compile(r'(var\(--font-(text|sans|pixel)\)|archivo|press start 2p|inherit|system-ui|ui-monospace|monospace|sans-serif)', re.I)
 
 
 def norm_hex(h):
@@ -52,7 +67,7 @@ class Collector(HTMLParser):
             self.has_viewport = True
         if tag == 'link' and 'stylesheet' in (a.get('rel') or ''):
             href = a.get('href') or ''
-            if 'fonts.googleapis.com' in href and 'Archivo' in href and 'Press+Start+2P' in href:
+            if ('fonts.googleapis.com' in href and 'Archivo' in href and 'Press+Start+2P' in href) or href.rstrip('/').endswith('fonts.css'):
                 self.fonts_link = True
             self.links.append(href)
         if tag == 'style':
@@ -112,7 +127,20 @@ def file_hash(path):
         return hashlib.sha256(f.read()).hexdigest()
 
 
-def check(path):
+IGNORE_SEL = None
+IGNORE_FILE = None
+TRANSPARENT = re.compile(r'^#(0000|00000000)$', re.I)
+
+
+def fetch(url):
+    try:
+        with urllib.request.urlopen(url, timeout=20) as r:
+            return r.read().decode('utf-8', 'replace')
+    except Exception:
+        return ''
+
+
+def check(path, base_url=None):
     errors, warns = [], []
     src = open(path, encoding='utf-8').read()
     c = Collector()
@@ -127,7 +155,17 @@ def check(path):
     system_css_present = False
     screen_css = list(c.styles)
     for href in c.links:
+        if IGNORE_FILE and re.search(IGNORE_FILE, href):
+            continue
+        if base_url and not href.startswith(('http://', 'https://', 'data:')):
+            href = urllib.parse.urljoin(base_url, href)
         if href.startswith('http'):
+            if base_url and urllib.parse.urlparse(href).netloc == urllib.parse.urlparse(base_url).netloc:
+                name = os.path.basename(urllib.parse.urlparse(href).path)
+                if name in ('tokens.css', 'components.css'):
+                    system_css_present = True
+                else:
+                    screen_css.append(fetch(href))
             continue
         p = os.path.normpath(os.path.join(base, href))
         name = os.path.basename(p)
@@ -147,8 +185,8 @@ def check(path):
         screen_css = [s for s in screen_css if s not in inlined_system]
     if not system_css_present:
         errors.append('Nie znaleziono tokens.css / components.css (ani linkiem, ani wklejonych) — ekran nie korzysta z systemu.')
-    if not c.fonts_link and 'Archivo' not in src:
-        warns.append('Brak linku do Google Fonts z Archivo i Press Start 2P.')
+    if not c.fonts_link and 'Archivo' not in src and '@font-face' not in ' '.join(screen_css):
+        warns.append('Brak fontów: dołącz fonts.css systemu (pliki lokalne, bez zapytań do Google) albo link do Google Fonts z Archivo i Press Start 2P.')
 
     # --- style ekranu (bez plików systemu) ---
     all_rules = []
@@ -157,8 +195,12 @@ def check(path):
     all_rules += [(f'<{t} style>', s) for t, s in c.inline]
 
     for sel, block in all_rules:
+        if IGNORE_SEL and re.search(IGNORE_SEL, sel):
+            continue
         for k, v in decls(block):
             vl = v.lower()
+            if k.startswith('--tw-'):
+                continue  # wewnętrzne zmienne Tailwinda, nie pisze ich autor ekranu
             if k == 'border-radius' or k.endswith('-radius'):
                 if not re.fullmatch(r'0(px)?(\s+0(px)?)*', vl.replace('!important', '').strip()):
                     errors.append(f'{sel}: {k}: {v} — system nie używa zaokrągleń (promień 0, małe kontrolki: --notch).')
@@ -167,10 +209,10 @@ def check(path):
                     bare = re.sub(r'(rgba?|hsla?|var|color-mix)\([^)]*\)', ' ', sh)
                     nums = re.findall(r'(?<![\w#.-])(-?\d*\.?\d+)(?:px|rem|em)?(?![\w%])', bare)
                     if len(nums) >= 3 and float(nums[2]) != 0:
-                        errors.append(f'{sel}: {k}: {v} — rozmyty cień; dozwolone tylko twarde cienie --shadow-sm/md/lg.')
+                        errors.append(f'{sel}: {k}: {v} — rozmyty cień; dozwolone tylko twarde cienie --depth-sm/md/lg.')
                         break
             if k == 'font-family' and not FONT_OK.search(vl):
-                errors.append(f'{sel}: font-family: {v} — używaj var(--font-sans) lub var(--font-pixel).')
+                errors.append(f'{sel}: font-family: {v} — używaj var(--font-text) lub var(--font-pixel).')
             if k in ('font',) and re.search(r'["\'][^"\']+["\']', v) and not FONT_OK.search(vl):
                 errors.append(f'{sel}: font: {v} — nieznana rodzina fontu.')
             if re.fullmatch(r'border(-(top|right|bottom|left))?(-width)?', k):
@@ -178,6 +220,8 @@ def check(path):
                     if float(w) not in (0, 2) and not (k == 'border-left-width' and float(w) == 10):
                         warns.append(f'{sel}: {k}: {v} — ramki w systemie mają 2 px.')
             for h in re.findall(r'#([0-9a-fA-F]{3,8})\b', v):
+                if TRANSPARENT.match('#' + h):
+                    continue
                 if norm_hex(h) not in ALLOWED:
                     warns.append(f'{sel}: {k}: #{h} — kolor spoza palety SNES/akcentów NES; użyj tokenu var(--…).')
             if re.search(r'rgba?\(', vl) and k not in ('--paper-dots',) and 'var(' not in vl:
@@ -185,8 +229,8 @@ def check(path):
             if re.search(r':(hover|active|focus)', sel) and k in ('width', 'height', 'min-height', 'padding', 'padding-top', 'padding-bottom', 'margin', 'border-width', 'font-size'):
                 if not sel.startswith('.btn'):
                     warns.append(f'{sel}: {k} zmienia się w stanie — stany nie mogą zmieniać rozmiaru (użyj koloru, cienia, transform).')
-            if k in ('animation', 'animation-name') and vl not in ('none',):
-                warns.append(f'{sel}: animacja — system nie używa animacji (tylko przejścia 60 ms).')
+            if k in ('animation', 'animation-name') and vl not in ('none',) and 'steps(' not in vl and '--ease-steps' not in vl:
+                warns.append(f'{sel}: animacja — system dopuszcza tylko krótką animację schodkową (var(--ease-steps)) wyłączaną przy prefers-reduced-motion (§4.5).')
 
     # --- struktura HTML ---
     def classes(a):
@@ -280,6 +324,9 @@ def check(path):
     body_txt = re.sub(r'<(script|style)\b.*?</\1>', '', src, flags=re.S)
     if re.search('[\U0001F300-\U0001FAFF\u2600-\u27BF]', body_txt):
         warns.append('Emoji w treści — użyj ikon pikselowych systemu (.icon .i-… / .sprite .s-…, icons.css).')
+    # v1.12: link „Przejdź do treści” ukryty na stałe
+    if re.search(r'<a\b[^>]*class="[^"]*\bsr-only\b[^"]*"[^>]*href="#[^"]*"|<a\b[^>]*href="#[^"]*"[^>]*class="[^"]*\bsr-only\b', body_txt):
+        warns.append('Link do treści z klasą .sr-only nie pojawia się przy fokusie — użyj <a class="skip-link" href="#tresc">Przejdź do treści</a> (design.md §8).')
     # v1.11: flagi-emoji → .cc; lista wyboru w wyszukiwarce → .search-main.has-select
     if re.search('[\U0001F1E6-\U0001F1FF]{2}', body_txt):
         warns.append('Flagi-emoji — użyj kodu kraju <span class="cc" aria-hidden="true">PL</span> z pełną nazwą obok (design.md §6.11).')
@@ -328,23 +375,92 @@ def check(path):
     return errors, warns
 
 
+def find_chrome():
+    for c in ('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium',
+              'google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome'):
+        p = c if os.path.isabs(c) else shutil.which(c)
+        if p and os.path.exists(p):
+            return p
+    return None
+
+
+def render_dom(url, tmp):
+    """Wyrenderowany DOM adresu (skrypty aplikacji działają) zapisany do pliku z <base href>."""
+    chrome = find_chrome()
+    if not chrome:
+        raise RuntimeError('tryb --url wymaga Chrome/Chromium')
+    out = subprocess.run([chrome, '--headless=new', '--disable-gpu', '--virtual-time-budget=15000', '--dump-dom', url],
+                         capture_output=True, text=True, timeout=180).stdout
+    if '<base ' not in out:
+        out = re.sub(r'(<head[^>]*>)', r'\1<base href="%s">' % url, out, count=1)
+    path = os.path.join(tmp, re.sub(r'[^A-Za-z0-9]+', '-', url)[-80:] + '.html')
+    open(path, 'w', encoding='utf-8').write(out)
+    return path
+
+
 def main():
-    if len(sys.argv) < 2:
+    global IGNORE_SEL, IGNORE_FILE
+    args = sys.argv[1:]
+    if not args:
         print(__doc__)
         sys.exit(2)
+    files, urls, json_out, baseline = [], [], None, None
+    i = 0
+    while i < len(args):
+        a = args[i]
+        if a in ('--url', '--routes', '--ignore-selector', '--ignore-file', '--json', '--baseline') and i + 1 >= len(args):
+            print(f'Brak wartości dla {a}'); sys.exit(2)
+        if a == '--url':
+            urls.append(args[i + 1]); i += 2
+        elif a == '--routes':
+            urls += [l.strip() for l in open(args[i + 1], encoding='utf-8') if l.strip() and not l.strip().startswith('#')]; i += 2
+        elif a == '--ignore-selector':
+            IGNORE_SEL = args[i + 1]; i += 2
+        elif a == '--ignore-file':
+            IGNORE_FILE = args[i + 1]; i += 2
+        elif a == '--json':
+            json_out = args[i + 1]; i += 2
+        elif a == '--baseline':
+            baseline = json.load(open(args[i + 1], encoding='utf-8')); i += 2
+        else:
+            files.append(a); i += 1
+    results = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for path in files:
+            results[path] = check(path)
+        for url in urls:
+            try:
+                results[url] = check(render_dom(url, tmp), base_url=url)
+            except Exception as e:
+                results[url] = ([f'Nie udało się wyrenderować adresu: {e}'], [])
     total_err = 0
-    for path in sys.argv[1:]:
-        errors, warns = check(path)
+    for key, (errors, warns) in results.items():
+        errors, warns = list(dict.fromkeys(errors)), list(dict.fromkeys(warns))
+        print(f'== {key}')
+        if baseline is not None and key in baseline:
+            be, bw = set(baseline[key]['errors']), set(baseline[key]['warns'])
+            new_e, new_w = [e for e in errors if e not in be], [w for w in warns if w not in bw]
+            fixed = [x for x in be | bw if x not in set(errors) | set(warns)]
+            for e in new_e:
+                print('  NOWY ERROR', e)
+            for w in new_w:
+                print('  NOWY WARN ', w)
+            print(f'  Względem wyniku bazowego: nowe {len(new_e)} błędów / {len(new_w)} ostrzeżeń, naprawione {len(fixed)}, '
+                  f'pozostałe {len(errors) - len(new_e)} błędów / {len(warns) - len(new_w)} ostrzeżeń.')
+            total_err += len(new_e)
+            continue
         total_err += len(errors)
-        print(f'== {path}')
-        for e in dict.fromkeys(errors):
+        for e in errors:
             print('  ERROR', e)
-        for w in dict.fromkeys(warns):
+        for w in warns:
             print('  WARN ', w)
         if not errors and not warns:
             print('  OK — brak uwag (obejrzyj jeszcze render w 1280 i 390 px).')
         else:
-            print(f'  Podsumowanie: {len(set(errors))} błędów, {len(set(warns))} ostrzeżeń.')
+            print(f'  Podsumowanie: {len(errors)} błędów, {len(warns)} ostrzeżeń.')
+    if json_out:
+        json.dump({k: {'errors': list(dict.fromkeys(e)), 'warns': list(dict.fromkeys(w))} for k, (e, w) in results.items()},
+                  open(json_out, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     sys.exit(1 if total_err else 0)
 
 
